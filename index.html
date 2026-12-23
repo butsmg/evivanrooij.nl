@@ -1301,6 +1301,10 @@ function overviewText() {
   const d = new Date().toLocaleDateString("nl-NL");
   const lines = [`Overzicht Evi, bedrijfseconomie (${d})`, `Rondes zonder spieken: ${state.cleanRounds} van ${state.rounds}${isSE() ? " (SE-modus aan)" : ""}`, "", "Per hoofdstuk (in één keer goed / beantwoord):"];
   for (const ch of CHAPTERS) { const p = chapterProgress(ch.id); lines.push(`- ${ch.id} ${ch.name}: ${p.answered ? `${p.ok}/${p.answered} (${p.pct}%)${p.peeks ? `, ${p.peeks}× gespiekt` : ""}` : "nog niet geoefend"}`); }
+  const miss = BANK.map(t => ({ t, s: state.topics[t.id] })).filter(({ s }) => s && (s.w || s.h));
+  lines.push("", "Niet in één keer goed (per onderwerp):");
+  if (!miss.length) lines.push("- (nog niets)");
+  for (const { t, s } of miss) lines.push(`- ${t.ch} ${t.label}: ${[s.w ? `${s.w}× fout` : "", s.h ? `${s.h}× met spieken/hint` : ""].filter(Boolean).join(", ")}; ${s.ok}/${s.s} in één keer goed`);
   const h = hardList();
   lines.push("", "Lastige onderwerpen:");
   if (!h.length) lines.push("- (nog geen)");
