@@ -176,18 +176,66 @@
   .btn.ghost { background: var(--soft); color: var(--ink); }
   .help { color: var(--muted); font-size: .88rem; margin: 12px 0 0; }
 
+
+  /* Menu */
+  .home-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .home-head h2 { margin: 0; font-size: 1.35rem; }
+  .count { background: var(--warn-soft); color: var(--warn); font-weight: 700; font-size: .88rem; padding: 4px 10px; border-radius: 999px; }
+  .sub { color: var(--muted); margin: 6px 0 4px; }
+  .btn.big { font-size: 1.05rem; }
+  .btn.hard-mode { background: #7b3fa0; }
+  .btn.hard-mode:disabled { background: var(--soft); color: var(--muted); opacity: 1; }
+  .chapters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+  .chap { min-width: 0; text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; min-height: 120px; transition: border-color .15s, transform .1s; }
+  .chap:active { transform: scale(.98); }
+  @media (hover: hover) { .chap:hover { border-color: var(--brand-2); } }
+  .chap-top { display: flex; justify-content: space-between; align-items: center; color: var(--brand-2); }
+  .chap-hard { font-size: .8rem; font-weight: 700; color: #7b3fa0; background: color-mix(in srgb, #7b3fa0 14%, transparent); padding: 1px 8px; border-radius: 999px; }
+  .chap-name { font-weight: 600; line-height: 1.3; flex: 1; font-size: .95rem; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+  .chap small { color: var(--muted); font-size: .8rem; line-height: 1.3; }
+  .mini { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .mini > i { display: block; height: 100%; background: var(--ok); border-radius: inherit; }
+  .link.center { display: block; margin: 10px auto 0; }
+  .link.small { min-height: 32px; padding: 0 0 0 10px; font-size: .88rem; }
+  .round-right { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Lastig-knop */
+  .qhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .qhead .tag { margin-bottom: 10px; text-transform: none; letter-spacing: 0; font-size: .85rem; border-radius: 10px; line-height: 1.35; padding: 4px 10px; }
+  .round-label { align-items: center; }
+  .hardbtn { flex: none; border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: .88rem; font-weight: 700; color: var(--muted); min-height: 36px; margin-top: -4px; }
+  .hardbtn.on { border-color: #7b3fa0; color: #7b3fa0; background: color-mix(in srgb, #7b3fa0 12%, var(--card)); }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opts.two .opt { justify-content: center; text-align: center; }
+  .fb small { display: block; margin-top: 6px; color: var(--muted); }
+
+  /* Overzicht */
+  .ov { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .ov th { text-align: left; color: var(--muted); font-weight: 600; font-size: .8rem; padding: 4px 6px; }
+  .ov td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  .ov td:nth-child(n+2), .ov th:nth-child(n+2) { text-align: right; white-space: nowrap; }
+  .sheet h3 { margin: 20px 0 6px; font-size: 1.1rem; }
+  .hardlist { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  .hardlist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+  .hardlist small { display: block; color: var(--muted); font-size: .8rem; }
+  .hardlist .btn.ghost { background: var(--card); border: 1px solid var(--line); }
+  .btn.small { min-height: 40px; padding: 6px 12px; font-size: .85rem; flex: none; }
+  .btn.ghost.full { margin-top: 10px; }
+
   /* Tablet: iets ruimer, opties naast elkaar */
   @media (min-width: 600px) {
     body { font-size: 18px; }
     .wrap { padding-top: max(28px, env(safe-area-inset-top)); }
     .card { padding: 28px; }
     .q { font-size: 1.25rem; }
-    .opts.grid { grid-template-columns: repeat(3, 1fr); }
+    .opts.grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .chapters { grid-template-columns: repeat(4, 1fr); }
     .opts.grid .opt { flex-direction: column; justify-content: center; text-align: center; min-height: 96px; }
   }
   /* Smalle telefoons */
   @media (max-width: 360px) {
     body { font-size: 16px; }
+    .chapters { grid-template-columns: 1fr; }
     .card { padding: 16px; }
     .hello { font-size: 1.1rem; }
   }
@@ -221,13 +269,13 @@
   </header>
 
   <div class="round" id="roundbox">
-    <div class="round-label"><span id="roundtext">Vraag 1 van 5</span><span id="roundscore"></span></div>
+    <div class="round-label"><span id="roundtext">Vraag 1 van 5</span><span class="round-right"><span id="roundscore"></span><button class="link small" id="home">← Menu</button></span></div>
     <div class="steps" id="steps"></div>
   </div>
 
   <main class="card" id="card" aria-live="polite"></main>
 
-  <p class="note">🧪 Testversie: binnenkort komen hier de onderwerpen uit jouw eigen lesstof.</p>
+  <p class="note">Oefenstof voor je SE in toetsweek 1: H20 t/m H22 en H3 t/m H7. Je kunt dit, Evi! 💪</p>
 
   <footer>
     <span id="stats"></span>
@@ -242,7 +290,7 @@
 <script>
 /* ---------- Opslag ---------- */
 const KEY = "be-game-v1";
-const fresh = () => ({ points: 0, answered: 0, correct: 0, streak: 0, bestStreak: 0, rounds: 0, perfect: 0, stickers: [], theme: "default" });
+const fresh = () => ({ points: 0, answered: 0, correct: 0, streak: 0, bestStreak: 0, rounds: 0, perfect: 0, stickers: [], theme: "default", topics: {} });
 const state = Object.assign(fresh(), (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
@@ -257,55 +305,601 @@ const $ = id => document.getElementById(id);
 const rnd = (a, b, step = 1) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const euro = n => "€\u00a0" + n.toLocaleString("nl-NL");
+const euro = (n, d) => "€\u00a0" + n.toLocaleString("nl-NL", d === 2 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 2 });
 const nl = n => n.toLocaleString("nl-NL", { maximumFractionDigits: 2 });
 const num = s => {
-  let t = String(s).replace(/\s|€/g, "");
+  let t = String(s).replace(/\s|€|%/g, "").replace(/[−–]/g, "-");
   if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
   else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
   return parseFloat(t);
 };
 
-/* ---------- Testvragen (worden vervangen door de echte lesstof) ---------- */
-const TERMS = [
-  { q: "Hoe heet het vermogen van een onderneming om op korte termijn aan haar betalingsverplichtingen te voldoen?",
-    a: "Liquiditeit", hint: "Denk aan ‘liquide middelen’: geld dat je direct kunt gebruiken.",
-    explain: "Liquiditeit gaat over de korte termijn." },
-  { q: "Hoe heet het vermogen van een onderneming om al haar schulden te betalen, ook die op lange termijn?",
-    a: "Solvabiliteit", hint: "Het gaat hier niet alleen om de korte termijn, maar om álle schulden.",
-    explain: "Solvabiliteit gaat over alle schulden, dus ook op lange termijn." },
-  { q: "Hoe heet de verhouding tussen de winst en het vermogen dat nodig was om die winst te behalen?",
-    a: "Rentabiliteit", hint: "Hoeveel ‘rendement’ levert het vermogen op?",
-    explain: "Rentabiliteit zegt hoeveel winst het geïnvesteerde vermogen oplevert." }
+/* ---------- Lesstof: SE toetsweek 1 (H20–H22 en H3–H7) ----------
+   Eigen vragen, gebaseerd op de leerdoelen uit de studiewijzer. Getallen zijn willekeurig, dus elke vraag is steeds anders. */
+const CHAPTERS = [
+  { id: "H20", name: "Kostensoorten" },
+  { id: "H21", name: "Break-evenanalyse" },
+  { id: "H22", name: "Resultaten, belastingen en winstverdeling" },
+  { id: "H3", name: "Verzekeren, studeren en lenen" },
+  { id: "H4", name: "Sparen en beleggen" },
+  { id: "H5", name: "Enkelvoudige en samengestelde interest" },
+  { id: "H6", name: "Woning" },
+  { id: "H7", name: "Familie" }
 ];
-const OPTIONS = ["Liquiditeit", "Solvabiliteit", "Rentabiliteit"];
+const SE_DATE = new Date(2027, 0, 4);
+const r2 = x => Math.round(x * 100) / 100;
+const f4 = x => x.toLocaleString("nl-NL", { maximumFractionDigits: 4 });
+const PRODUCTS = ["koptelefoons", "sporttassen", "fietslampen", "rugzakken", "telefoonhoesjes", "lightsticks", "bordspellen"];
 
-const makers = [
-  () => { const t = pick(TERMS); return { tag: "Begrip", q: t.q, options: shuffle(OPTIONS), answer: t.a, hint: t.hint, explain: t.explain }; },
-  () => {
-    const ks = rnd(20000, 80000, 5000), ratio = pick([1.2, 1.5, 1.6, 2, 2.4]), va = Math.round(ks * ratio);
-    return { tag: "Berekening", input: true, answer: ratio,
-      q: `Een onderneming heeft ${euro(va)} aan vlottende activa en ${euro(ks)} aan kortlopende schulden. Bereken de current ratio.`,
-      hint: "Current ratio = vlottende activa ÷ kortlopende schulden.",
-      explain: `${euro(va)} ÷ ${euro(ks)} = ${nl(ratio)}` };
-  },
-  () => {
-    const ks = rnd(20000, 60000, 5000), ratio = pick([0.8, 1, 1.2, 1.5]), rest = Math.round(ks * ratio), vr = rnd(10000, 40000, 5000), va = rest + vr;
-    return { tag: "Berekening", input: true, answer: ratio,
-      q: `Vlottende activa: ${euro(va)}, waarvan voorraden: ${euro(vr)}. Kortlopende schulden: ${euro(ks)}. Bereken de quick ratio.`,
-      hint: "Quick ratio = (vlottende activa − voorraden) ÷ kortlopende schulden.",
-      explain: `(${euro(va)} − ${euro(vr)}) ÷ ${euro(ks)} = ${euro(rest)} ÷ ${euro(ks)} = ${nl(ratio)}` };
-  }
+// Een rekenvraag: antwoord, aantal decimalen, eenheid.
+const calc = (q, answer, dec, unit, hint, explain) => ({ input: true, q, answer, dec, unit, hint, explain });
+// Een meerkeuzevraag: goed antwoord eerst, daarna de foute.
+const mc = (q, right, wrong, hint, explain, keepOrder) =>
+  ({ q, options: keepOrder ? [right, ...wrong] : shuffle([right, ...wrong]), answer: right, hint, explain });
+
+const BANK = [];
+const T = (ch, id, label, make) => BANK.push({ ch, id: ch + "-" + id, label, make });
+const M = (ch, id, label, variants) => T(ch, id, label, () => mc(...pick(variants)));
+
+/* ===== H20 Kostensoorten ===== */
+T("H20", "afschr", "Afschrijving per jaar", () => {
+  const n = pick([4, 5, 6, 8, 10]), a = rnd(30, 250) * 100, R = rnd(0, 10) * 1000, A = a * n + R;
+  return calc(`Een bedrijf koopt een machine voor ${euro(A)}. De machine gaat ${n} jaar mee en heeft daarna een restwaarde van ${euro(R)}. Er wordt elk jaar met een vast bedrag afgeschreven.<br>Bereken de afschrijving per jaar.`,
+    a, 0, "€", "Afschrijving per jaar = (aanschafprijs − restwaarde) ÷ aantal jaren.",
+    `(${euro(A)} − ${euro(R)}) ÷ ${n} = ${euro(a)} per jaar.`);
+});
+T("H20", "afschr-deel", "Afschrijving in een gedeeltelijk jaar", () => {
+  const n = pick([4, 5, 8]), a = rnd(3, 20) * 1200, R = rnd(0, 8) * 1000, A = a * n + R;
+  const [d, m] = pick([["1 maart", 10], ["1 april", 9], ["1 juli", 6], ["1 september", 4], ["1 oktober", 3]]), ans = a * m / 12;
+  return calc(`Een bestelbus kost ${euro(A)}, gaat ${n} jaar mee en heeft een restwaarde van ${euro(R)}. De bus wordt op ${d} in gebruik genomen. Er wordt per jaar een vast bedrag afgeschreven.<br>Bereken de afschrijving in het eerste jaar (tot 31 december).`,
+    ans, 0, "€", `Bereken eerst de afschrijving voor een heel jaar. In het eerste jaar wordt de bus maar ${m} maanden gebruikt.`,
+    `Heel jaar: (${euro(A)} − ${euro(R)}) ÷ ${n} = ${euro(a)}. Vanaf ${d} zijn het ${m} maanden: ${m}/12 × ${euro(a)} = ${euro(ans)}.`);
+});
+T("H20", "boekwaarde", "Boekwaarde berekenen", () => {
+  const n = pick([5, 6, 8, 10]), a = rnd(20, 150) * 100, R = rnd(0, 10) * 1000, A = a * n + R, k = rnd(2, n - 1), bw = A - k * a;
+  return calc(`Een machine is gekocht voor ${euro(A)}. Levensduur: ${n} jaar. Restwaarde: ${euro(R)}. Er wordt jaarlijks een vast bedrag afgeschreven.<br>Bereken de boekwaarde na ${k} jaar.`,
+    bw, 0, "€", "Boekwaarde = aanschafprijs − alle afschrijvingen tot nu toe.",
+    `Per jaar: (${euro(A)} − ${euro(R)}) ÷ ${n} = ${euro(a)}. Na ${k} jaar: ${euro(A)} − ${k} × ${euro(a)} = ${euro(bw)}.`);
+});
+T("H20", "afschr-gebruik", "Afschrijving naar gebruik", () => {
+  const n = pick([4, 5, 8, 10]), u = pick([800, 1000, 1200, 1500, 2000]), r = rnd(4, 30), R = rnd(0, 10) * 1000, A = r * n * u + R;
+  const x = u + pick([-200, -100, 100, 200]), ans = r * x;
+  return calc(`Een graafmachine kost ${euro(A)} en heeft een restwaarde van ${euro(R)}. De machine kan in totaal ${nl(n * u)} uur draaien. Er wordt afgeschreven naar gebruik.<br>Dit jaar draait de machine ${nl(x)} uur. Bereken de afschrijvingskosten van dit jaar.`,
+    ans, 0, "€", "Bereken eerst de afschrijving per uur: (aanschafprijs − restwaarde) ÷ totaal aantal uren.",
+    `Per uur: (${euro(A)} − ${euro(R)}) ÷ ${nl(n * u)} = ${euro(r)}. Dit jaar: ${nl(x)} × ${euro(r)} = ${euro(ans)}.`);
+});
+T("H20", "interest-gem", "Interestkosten (gemiddeld geïnvesteerd vermogen)", () => {
+  const A = rnd(20, 150) * 2000, R = rnd(0, 10) * 2000, i = pick([4, 5, 6, 8]), g = (A + R) / 2, ans = g * i / 100;
+  return calc(`Een machine kost ${euro(A)} en heeft aan het einde van de levensduur een restwaarde van ${euro(R)}. Het bedrijf rekent ${i}% interest over het gemiddeld geïnvesteerd vermogen.<br>Bereken de interestkosten per jaar.`,
+    ans, 0, "€", "Gemiddeld geïnvesteerd vermogen = (aanschafprijs + restwaarde) ÷ 2. Neem daar het percentage van.",
+    `(${euro(A)} + ${euro(R)}) ÷ 2 = ${euro(g)}. ${i}% × ${euro(g)} = ${euro(ans)}.`);
+});
+T("H20", "interest-mnd", "Interest over een deel van het jaar", () => {
+  const B = rnd(5, 60) * 1200, i = pick([3, 4, 5, 6]), m = pick([2, 3, 4, 6, 9]), ans = B * i / 100 * m / 12;
+  return calc(`Een klant betaalt een factuur van ${euro(B)} pas na ${m} maanden. Het bedrijf rekent daarvoor ${i}% interest per jaar.<br>Bereken de interest over deze ${m} maanden.`,
+    ans, 0, "€", "Interest = bedrag × percentage × (aantal maanden ÷ 12).",
+    `${euro(B)} × ${i}% × ${m}/12 = ${euro(ans)}.`);
+});
+T("H20", "arbeidsuur", "Arbeidsuurtarief", () => {
+  const U = pick([1200, 1400, 1500, 1600]), t = rnd(35, 75), P = t * U;
+  return calc(`Een installatiebedrijf heeft per monteur ${euro(P)} personeelskosten per jaar. Een monteur maakt ${nl(U)} productieve uren per jaar.<br>Bereken het arbeidsuurtarief.`,
+    t, 2, "€", "Arbeidsuurtarief = personeelskosten ÷ productieve uren.", `${euro(P)} ÷ ${nl(U)} = ${euro(t)} per uur.`);
+});
+T("H20", "factuur", "Factuurtarief per uur", () => {
+  const t = rnd(30, 60), o = rnd(4, 15), w = pick([10, 20, 25]), ans = r2((t + o) * (1 + w / 100));
+  return calc(`Het arbeidsuurtarief van een schilder is ${euro(t)}. Daar komt een opslag van ${euro(o)} per uur bij voor kosten die niet apart op de factuur staan. Over het totaal rekent het bedrijf ${w}% winstopslag.<br>Bereken het factuurtarief per uur.`,
+    ans, 2, "€", "Tel eerst de opslag bij het arbeidsuurtarief op. Doe daarna de winstopslag erover.",
+    `(${euro(t)} + ${euro(o)}) × ${nl(1 + w / 100)} = ${euro(ans, 2)}.`);
+});
+T("H20", "index", "Indexcijfer", () => {
+  const X = rnd(20, 90) * 1000, idx = rnd(1020, 1400) / 10, Y = Math.round(X * idx / 100);
+  return calc(`In 2025 was de omzet van een winkel ${euro(X)}. In 2026 was de omzet ${euro(Y)}.<br>Bereken het indexcijfer van de omzet in 2026 (2025 = 100). Rond af op 1 decimaal.`,
+    idx, 1, "", "Indexcijfer = bedrag nieuw jaar ÷ bedrag basisjaar × 100.", `${euro(Y)} ÷ ${euro(X)} × 100 = ${nl(idx)}.`);
+});
+M("H20", "begrip", "Kostensoorten (begrippen)", [
+  ["Welke kosten horen <b>niet</b> bij de personeelskosten van een werkgever?", "Afschrijving op de bedrijfsauto", ["Brutolonen", "Wettelijke sociale lasten", "Pensioenpremie (werkgeversdeel)"],
+    "Personeelskosten zijn alle kosten die de werkgever voor zijn werknemers maakt.", "Afschrijving hoort bij de kosten van duurzame productiemiddelen, niet bij personeelskosten."],
+  ["Op welk bezit wordt <b>niet</b> afgeschreven?", "Grond", ["Gebouw", "Machine", "Bestelauto"],
+    "Welk bezit slijt niet door gebruik?", "Grond slijt niet en gaat niet kapot. Daarom wordt er niet op afgeschreven."],
+  ["Welke kostensoort heeft een handelsonderneming wel, maar een dienstverlenend bedrijf meestal niet?", "Inkoopwaarde van de omzet", ["Personeelskosten", "Huisvestingskosten", "Afschrijvingskosten"],
+    "Een handelsonderneming koopt goederen in en verkoopt ze weer.", "De inkoopwaarde van de omzet is wat de verkochte goederen bij inkoop kostten. Een dienstverlener verkoopt geen goederen."],
+  ["Welke kosten zijn <b>diensten van derden</b>?", "De rekening van een extern schoonmaakbedrijf", ["Het salaris van de eigen receptionist", "De afschrijving op de computers", "De interest op een banklening"],
+    "‘Derden’ zijn andere bedrijven die werk voor jou doen.", "Diensten van derden zijn diensten die andere bedrijven leveren, zoals schoonmaak, beveiliging of een accountant."],
+  ["Wat is het <b>arbeidsuurtarief</b>?", "De personeelskosten per productief uur", ["Het nettoloon per uur", "Het bedrag dat de klant per uur betaalt", "Het brutoloon per gewerkt uur"],
+    "Het gaat om de kosten voor de werkgever, verdeeld over de uren die je aan klanten kunt doorberekenen.", "Arbeidsuurtarief = personeelskosten ÷ productieve uren. Het factuurtarief (wat de klant betaalt) ligt hoger."]
+]);
+
+/* ===== H21 Break-evenanalyse ===== */
+T("H21", "db", "Dekkingsbijdrage per stuk", () => {
+  const p = rnd(20, 120), v1 = rnd(5, Math.floor(p * .5)), v2 = rnd(1, 5), d = p - v1 - v2, prod = pick(PRODUCTS);
+  return calc(`Een webshop verkoopt ${prod} voor ${euro(p)} per stuk. De inkoopprijs is ${euro(v1)} per stuk en de overige variabele kosten zijn ${euro(v2)} per stuk.<br>Bereken de dekkingsbijdrage per stuk.`,
+    d, 2, "€", "Dekkingsbijdrage per stuk = verkoopprijs − variabele kosten per stuk.", `${euro(p)} − ${euro(v1)} − ${euro(v2)} = ${euro(d)}.`);
+});
+const beData = () => { const d = rnd(5, 60), q = rnd(20, 200) * 100, v = rnd(3, 40); return { d, q, v, p: d + v, CK: d * q, prod: pick(PRODUCTS) }; };
+T("H21", "be-afzet", "Break-evenafzet berekenen", () => {
+  const { d, q, v, p, CK, prod } = beData();
+  return calc(`Een bedrijf verkoopt ${prod} voor ${euro(p)} per stuk. De variabele kosten zijn ${euro(v)} per stuk. De constante kosten zijn ${euro(CK)} per jaar.<br>Bereken de break-evenafzet.`,
+    q, 0, "stuks", "Break-evenafzet = constante kosten ÷ dekkingsbijdrage per stuk.",
+    `Dekkingsbijdrage: ${euro(p)} − ${euro(v)} = ${euro(d)}. Break-evenafzet: ${euro(CK)} ÷ ${euro(d)} = ${nl(q)} stuks.`);
+});
+T("H21", "be-omzet", "Break-evenomzet berekenen", () => {
+  const { d, q, v, p, CK, prod } = beData();
+  return calc(`Een bedrijf verkoopt ${prod} voor ${euro(p)} per stuk. De variabele kosten zijn ${euro(v)} per stuk. De constante kosten zijn ${euro(CK)} per jaar.<br>Bereken de break-evenomzet.`,
+    q * p, 0, "€", "Bereken eerst de break-evenafzet (constante kosten ÷ dekkingsbijdrage per stuk). Vermenigvuldig dan met de verkoopprijs.",
+    `Dekkingsbijdrage: ${euro(p)} − ${euro(v)} = ${euro(d)}. Break-evenafzet: ${euro(CK)} ÷ ${euro(d)} = ${nl(q)} stuks. Break-evenomzet: ${nl(q)} × ${euro(p)} = ${euro(q * p)}.`);
+});
+T("H21", "winst", "Afzet bij een gewenste winst", () => {
+  const { d, q, v, p, CK, prod } = beData(), q2 = rnd(5, 100) * 100, W = d * q2;
+  return calc(`Een bedrijf verkoopt ${prod} voor ${euro(p)} per stuk. De variabele kosten zijn ${euro(v)} per stuk en de constante kosten ${euro(CK)} per jaar. Het bedrijf wil ${euro(W)} winst maken.<br>Hoeveel stuks moet het bedrijf daarvoor verkopen?`,
+    q + q2, 0, "stuks", "Afzet = (constante kosten + gewenste winst) ÷ dekkingsbijdrage per stuk.",
+    `(${euro(CK)} + ${euro(W)}) ÷ (${euro(p)} − ${euro(v)}) = ${euro(CK + W)} ÷ ${euro(d)} = ${nl(q + q2)} stuks.`);
+});
+T("H21", "resultaat", "Verwacht resultaat berekenen", () => {
+  const { d, q, v, p, CK, prod } = beData(), x = q + rnd(5, 100) * 100, ans = x * d - CK;
+  return calc(`Een bedrijf verwacht ${nl(x)} ${prod} te verkopen voor ${euro(p)} per stuk. De variabele kosten zijn ${euro(v)} per stuk. De constante kosten zijn ${euro(CK)}.<br>Bereken het verwachte resultaat.`,
+    ans, 0, "€", "Resultaat = afzet × dekkingsbijdrage per stuk − constante kosten.",
+    `${nl(x)} × (${euro(p)} − ${euro(v)}) − ${euro(CK)} = ${euro(x * d)} − ${euro(CK)} = ${euro(ans)}.`);
+});
+const VARCONST = [
+  ["De inkoopwaarde van de verkochte goederen", 0], ["De huur van het bedrijfspand", 1], ["Verpakkingskosten per verkocht product", 0],
+  ["Het vaste salaris van de bedrijfsleider", 1], ["De afschrijving op het gebouw", 1], ["Provisie voor verkopers per verkocht product", 0],
+  ["De premie van de brandverzekering", 1], ["Grondstoffen voor de productie", 0], ["Verzendkosten per pakketje", 0], ["Het abonnement op de boekhoudsoftware", 1]
 ];
+T("H21", "var-const", "Variabele of constante kosten", () => {
+  const [item, k] = pick(VARCONST), opts = ["Variabele kosten", "Constante kosten"];
+  return mc(`Zijn dit variabele of constante kosten?<br><b>${item}</b>`, opts[k], [opts[1 - k]],
+    "Variabele kosten veranderen mee met de afzet. Constante kosten blijven gelijk, hoeveel je ook verkoopt.",
+    k ? "Deze kosten blijven gelijk, ook als je meer of minder verkoopt. Dus constante kosten." : "Deze kosten stijgen als je meer verkoopt. Dus variabele kosten.", false);
+});
+M("H21", "begrip", "Break-even: begrippen en grafiek", [
+  ["Wat geldt bij de break-evenafzet?", "Totale opbrengsten = totale kosten", ["Dekkingsbijdrage = 0", "Variabele kosten = constante kosten", "De winst is zo hoog mogelijk"],
+    "Break-even betekent: geen winst en geen verlies.", "Bij break-even zijn de opbrengsten precies gelijk aan de kosten: resultaat € 0. De totale dekkingsbijdrage is dan gelijk aan de constante kosten."],
+  ["De verkoopprijs stijgt en de kosten blijven gelijk. Wat gebeurt er met de break-evenafzet?", "Die daalt", ["Die stijgt", "Die blijft gelijk"],
+    "Wat gebeurt er met de dekkingsbijdrage per stuk?", "Een hogere prijs geeft een hogere dekkingsbijdrage per stuk. Je hebt dan minder stuks nodig om de constante kosten terug te verdienen."],
+  ["De constante kosten stijgen. Wat gebeurt er met de break-evenafzet?", "Die stijgt", ["Die daalt", "Die blijft gelijk"],
+    "Break-evenafzet = constante kosten ÷ dekkingsbijdrage per stuk.", "Meer constante kosten betekent dat je meer stuks moet verkopen om ze terug te verdienen."],
+  ["In een grafiek staan de lijnen TO (totale opbrengst) en TK (totale kosten). Waar ligt het break-evenpunt?", "Waar TO en TK elkaar snijden", ["Waar TK de verticale as raakt", "Waar TO het hoogst is", "Waar TK horizontaal loopt"],
+    "Bij break-even zijn opbrengsten en kosten gelijk.", "Op het snijpunt van TO en TK is het resultaat € 0. Rechts daarvan maak je winst, links verlies."],
+  ["In de grafiek ligt links van het break-evenpunt de TK-lijn boven de TO-lijn. Wat betekent dat?", "Het bedrijf maakt verlies", ["Het bedrijf maakt winst", "Het bedrijf speelt quitte", "De variabele kosten zijn nul"],
+    "Wat is groter: de kosten of de opbrengsten?", "Als de totale kosten hoger zijn dan de totale opbrengsten, is er verlies."],
+  ["Waar begint de TK-lijn in een break-evengrafiek (bij afzet 0)?", "Bij de constante kosten", ["Bij € 0", "Bij de variabele kosten per stuk", "Bij de break-evenomzet"],
+    "Welke kosten heb je ook als je niets verkoopt?", "Ook zonder verkoop heb je constante kosten. Daarom begint TK op de hoogte van de constante kosten. TO begint wel bij € 0."],
+  ["In een grafiek staan de constante kosten en de totale dekkingsbijdrage. Waar ligt het break-evenpunt?", "Waar de dekkingsbijdrage-lijn de lijn van de constante kosten snijdt", ["Waar de dekkingsbijdrage nul is", "Waar de constante kosten nul zijn", "Helemaal rechts in de grafiek"],
+    "Bij break-even moet de dekkingsbijdrage precies alle constante kosten betalen.", "Bij break-even geldt: totale dekkingsbijdrage = constante kosten. Dat is het snijpunt van die twee lijnen."]
+]);
+
+/* ===== H22 Resultaten, belastingen en winstverdeling ===== */
+T("H22", "uurtarief", "Uurtarief van een machine", () => {
+  const n = pick([5, 8, 10]), u = pick([300, 320, 400, 500]), r = rnd(8, 30), R = rnd(1, 8) * 1000, A = r * n * u + R, o = rnd(5, 20), t = r + o;
+  return calc(`Een hoveniersbedrijf koopt een minigraver voor ${euro(A)}. Restwaarde ${euro(R)}, levensduur ${n} jaar, ${u} draaiuren per jaar. De overige kosten zijn ${euro(o)} per draaiuur.<br>Bereken het totale uurtarief van de minigraver.`,
+    t, 2, "€", "Afschrijving per uur = (aanschafprijs − restwaarde) ÷ (jaren × uren per jaar). Tel daar de overige kosten per uur bij op.",
+    `Afschrijving per uur: (${euro(A)} − ${euro(R)}) ÷ (${n} × ${u}) = ${euro(r)}. Uurtarief: ${euro(r)} + ${euro(o)} = ${euro(t)}.`);
+});
+T("H22", "offerte", "Offerte met winstopslag", () => {
+  const h = rnd(10, 60), t = rnd(25, 45), w = pick([20, 25, 30]), ans = r2(h * t * (1 + w / 100));
+  return calc(`Een klusbedrijf maakt een offerte. Er is ${h} uur werk nodig. De kosten zijn ${euro(t)} per uur. Het bedrijf rekent ${w}% winstopslag.<br>Welk bedrag komt in de offerte?`,
+    ans, 2, "€", "Uren × kosten per uur, en dan × (1 + winstopslag).", `${h} × ${euro(t)} × ${nl(1 + w / 100)} = ${euro(ans, 2)}.`);
+});
+T("H22", "verschil", "Verschillenanalyse (verwacht vs. werkelijk)", () => {
+  const qb = rnd(10, 40) * 1000, qw = qb + pick([-4, -3, -2, -1, 1, 2, 3, 5, 8]) * 1000;
+  const pb = rnd(150, 400) / 100, pw = r2(pb + pick([-20, -15, -10, -5, 5, 10, 15]) / 100);
+  const ib = r2(Math.round(pb * 60) / 100), iw = r2(ib + pick([-8, -5, -3, 2, 4, 6, 10]) / 100);
+  const intro = `Een groothandel begrootte ${nl(qb)} stuks te verkopen voor ${euro(pb, 2)} per stuk, met een inkoopprijs van ${euro(ib, 2)} per stuk.<br>In werkelijkheid verkocht hij ${nl(qw)} stuks voor ${euro(pw, 2)} per stuk, met een inkoopprijs van ${euro(iw, 2)}.<br>`;
+  const vn = x => x > 0 ? "voordelig" : "nadelig";
+  const v = rnd(0, 3);
+  if (v === 0) { const a = r2(Math.abs(pw - pb) * qw);
+    return calc(intro + "Bereken het verkoopprijsverschil (zonder min-teken).", a, 2, "€", "Verkoopprijsverschil = verschil in verkoopprijs × werkelijke afzet.",
+      `|${euro(pw, 2)} − ${euro(pb, 2)}| × ${nl(qw)} = ${euro(a, 2)}. Dit is ${vn(pw - pb)}: de prijs was ${pw > pb ? "hoger" : "lager"} dan begroot.`); }
+  if (v === 1) { const a = r2(Math.abs(iw - ib) * qw);
+    return calc(intro + "Bereken het inkoopprijsverschil (zonder min-teken).", a, 2, "€", "Inkoopprijsverschil = verschil in inkoopprijs × werkelijke afzet.",
+      `|${euro(iw, 2)} − ${euro(ib, 2)}| × ${nl(qw)} = ${euro(a, 2)}. Dit is ${vn(ib - iw)}: de inkoop was ${iw < ib ? "goedkoper" : "duurder"} dan begroot.`); }
+  if (v === 2) { const a = r2(Math.abs(qw - qb) * (pb - ib));
+    return calc(intro + "Bereken het verschil in brutoresultaat door de afwijkende afzet (afzetverschil, zonder min-teken).", a, 2, "€", "Afzetverschil = verschil in afzet × begrote brutowinst per stuk (begrote verkoopprijs − begrote inkoopprijs).",
+      `${nl(Math.abs(qw - qb))} × (${euro(pb, 2)} − ${euro(ib, 2)}) = ${euro(a, 2)}. Dit is ${vn(qw - qb)}: er is ${qw > qb ? "meer" : "minder"} verkocht dan begroot.`); }
+  return mc(intro + "Is het <b>verkoopprijsverschil</b> voordelig of nadelig?", vn(pw - pb), [vn(pb - pw)],
+    "Was de werkelijke verkoopprijs hoger of lager dan begroot?", `De verkoopprijs was ${pw > pb ? "hoger" : "lager"} dan begroot, dus het verschil is ${vn(pw - pb)} voor het resultaat.`, true);
+});
+T("H22", "vpb", "Vennootschapsbelasting berekenen", () => {
+  const rates = "Gebruik deze tarieven: 19% over de eerste € 200.000 winst en 25,8% over de winst daarboven.";
+  if (Math.random() < .4) { const W = rnd(20, 200) * 1000, a = Math.round(.19 * W);
+    return calc(`Een bv heeft een belastbare winst van ${euro(W)}. ${rates}<br>Bereken de vennootschapsbelasting.`, a, 0, "€",
+      "Valt de winst helemaal in de eerste schijf?", `De winst is niet hoger dan € 200.000, dus alles tegen 19%: 19% × ${euro(W)} = ${euro(a)}.`); }
+  const W = rnd(250, 900) * 1000, a = Math.round(38000 + .258 * (W - 200000));
+  return calc(`Een bv heeft een belastbare winst van ${euro(W)}. ${rates}<br>Bereken de vennootschapsbelasting.`, a, 0, "€",
+    "Reken in twee stukken: de eerste € 200.000 tegen 19% en de rest tegen 25,8%.",
+    `19% × € 200.000 = € 38.000. 25,8% × (${euro(W)} − € 200.000) = ${euro(a - 38000)}. Samen: ${euro(a)}.`);
+});
+T("H22", "winstverdeling", "Dividend en winstreserve", () => {
+  const N = rnd(10, 200) * 10000, d = pick([4, 5, 6, 8, 10]), div = N * d / 100, v = rnd(0, 2);
+  if (v === 0) return calc(`Een nv heeft een geplaatst aandelenvermogen van ${euro(N)} (nominale waarde). Het bedrijf keert ${d}% cashdividend uit.<br>Bereken het totale cashdividend.`,
+    div, 0, "€", "Het dividendpercentage gaat over de nominale waarde van de geplaatste aandelen.", `${d}% × ${euro(N)} = ${euro(div)}.`);
+  if (v === 1) { const WNB = div + rnd(5, 200) * 1000;
+    return calc(`Een nv heeft een winst na belasting van ${euro(WNB)}. Het geplaatst aandelenvermogen is ${euro(N)}. Het bedrijf keert ${d}% cashdividend uit en voegt de rest van de winst toe aan de winstreserve.<br>Bereken de toevoeging aan de winstreserve.`,
+      WNB - div, 0, "€", "Bereken eerst het dividend. Wat over is, gaat naar de winstreserve.",
+      `Dividend: ${d}% × ${euro(N)} = ${euro(div)}. Winstreserve: ${euro(WNB)} − ${euro(div)} = ${euro(WNB - div)}.`); }
+  const x = rnd(1, 20) * 50, dpa = rnd(50, 300) / 100, bruto = r2(x * dpa), net = r2(bruto * .85);
+  return calc(`Jij hebt ${x} aandelen. Het bedrijf keert ${euro(dpa, 2)} dividend per aandeel uit. Er wordt 15% dividendbelasting ingehouden.<br>Hoeveel dividend ontvang je netto?`,
+    net, 2, "€", "Bereken eerst het brutodividend. Daarvan krijg je 85%.", `${x} × ${euro(dpa, 2)} = ${euro(bruto, 2)}. Netto: 85% × ${euro(bruto, 2)} = ${euro(net, 2)}.`);
+});
+M("H22", "fiscaal", "Belastingen en ondernemingsfaciliteiten", [
+  ["Welke regeling geldt alleen voor een eenmanszaak (inkomstenbelasting) en <b>niet</b> voor een bv?", "Zelfstandigenaftrek", ["Kleinschaligheidsinvesteringsaftrek", "Energie-investeringsaftrek", "Milieu-investeringsaftrek"],
+    "Het woord ‘zelfstandige’ zegt al veel.", "De zelfstandigenaftrek (en startersaftrek) is voor ondernemers in de inkomstenbelasting. De investeringsaftrekken gelden ook voor een bv."],
+  ["Welke belasting betaalt een bv over haar winst?", "Vennootschapsbelasting", ["Inkomstenbelasting", "Dividendbelasting", "Omzetbelasting (btw)"],
+    "Een bv is een ‘vennootschap’.", "Een bv of nv betaalt vennootschapsbelasting. Een eenmanszaak valt onder de inkomstenbelasting."],
+  ["Een ondernemer schrijft in het eerste jaar extra veel af (willekeurige afschrijving). Wat is het gevolg als het belastingtarief gelijk blijft?", "Hij betaalt de belasting later, maar in totaal niet minder", ["Hij betaalt in totaal minder belasting", "Hij betaalt in totaal meer belasting", "Zijn winst over alle jaren samen wordt lager"],
+    "De totale afschrijving over alle jaren blijft even groot.", "Willekeurige afschrijving schuift kosten naar voren. Eerst betaal je minder belasting, later meer. Het is uitstel van belasting."],
+  ["Een bedrijf herwaardeert zijn gebouw: de balanswaarde stijgt. Kan het bedrijf daardoor meer cashdividend uitkeren?", "Nee, er komt geen geld binnen", ["Ja, de winst stijgt", "Ja, het eigen vermogen stijgt", "Ja, de liquide middelen stijgen"],
+    "Komt er door een herwaardering echt geld op de bank?", "Een herwaardering verhoogt alleen de waarde op de balans. Er komen geen liquide middelen bij, dus daar kun je geen cashdividend van betalen."],
+  ["Waarom kiest een ondernemer met risicovol werk vaak voor een bv?", "De aansprakelijkheid is beperkt", ["Een bv betaalt nooit belasting", "Een bv hoeft geen boekhouding bij te houden", "Een bv krijgt zelfstandigenaftrek"],
+    "Wat gebeurt er met het privévermogen als het bedrijf schulden heeft?", "Bij een bv is de ondernemer in principe niet met zijn privévermogen aansprakelijk voor de schulden van het bedrijf."],
+  ["Het werkelijke resultaat is lager dan het verwachte resultaat. Hoe heet zo'n verschil?", "Een nadelig verschil", ["Een voordelig verschil", "Een break-evenverschil", "Een dekkingsbijdrage"],
+    "Is het goed of slecht voor de winst?", "Alles wat het resultaat lager maakt dan verwacht, is een nadelig verschil."]
+]);
+
+/* ===== H3 Verzekeren, studeren en lenen ===== */
+T("H3", "premie", "Premie met assurantiebelasting", () => {
+  const S = rnd(10, 80) * 10000, p = pick([1, 1.5, 2, 2.5]), k = pick([7.5, 10, 12.5, 15]), prem = S * p / 1000, ans = r2((prem + k) * 1.21);
+  return calc(`Je sluit een inboedelverzekering af. De verzekerde som is ${euro(S)}. De premie is ${nl(p)}‰ (promille) van de verzekerde som. Daarnaast betaal je ${euro(k, 2)} poliskosten. Over het totaal komt 21% assurantiebelasting.<br>Bereken het bedrag dat je betaalt.`,
+    ans, 2, "€", "‰ betekent ‘per duizend’. Premie = verzekerde som × " + nl(p) + " ÷ 1000. Tel de poliskosten erbij en doe dan × 1,21.",
+    `Premie: ${euro(S)} × ${nl(p)} ÷ 1000 = ${euro(prem)}. Plus poliskosten: ${euro(prem + k, 2)}. × 1,21 = ${euro(ans, 2)}.`);
+});
+T("H3", "bonusmalus", "Bonus-malus: premie met korting", () => {
+  const B = rnd(40, 120) * 10, k = pick([30, 40, 45, 55, 60, 65, 70, 75]), ans = r2(B * (1 - k / 100) * 1.21);
+  return calc(`Je autoverzekering heeft een basispremie van ${euro(B)} per jaar (zonder assurantiebelasting). Door je schadevrije jaren krijg je ${k}% korting. Daarna komt er 21% assurantiebelasting bij.<br>Bereken de premie die je dit jaar betaalt.`,
+    ans, 2, "€", `Met ${k}% korting betaal je ${100 - k}% van de basispremie. Doe daarna × 1,21.`,
+    `${100 - k}% × ${euro(B)} × 1,21 = ${euro(ans, 2)}.`);
+});
+T("H3", "eigenrisico", "Eigen risico", () => {
+  const e = pick([100, 150, 250, 350, 500]), s = e + rnd(2, 60) * 50;
+  return calc(`Je hebt ${euro(s)} schade aan je auto. Je verzekering vergoedt de schade, maar heeft een eigen risico van ${euro(e)}.<br>Hoeveel keert de verzekeraar uit?`,
+    s - e, 0, "€", "Het eigen risico betaal je zelf.", `${euro(s)} − ${euro(e)} = ${euro(s - e)}.`);
+});
+T("H3", "krediet", "Doorlopend krediet: rente en aflossing", () => {
+  const L = rnd(5, 30) * 1000, m = pick([0.5, 0.6, 0.65, 0.75, 0.8]), T0 = Math.ceil(L * m / 100 / 50) * 50 + pick([100, 150, 200]), second = Math.random() < .5;
+  const ren1 = r2(L * m / 100), a1 = r2(T0 - ren1), ren2 = r2((L - a1) * m / 100), a2 = r2(T0 - ren2);
+  return calc(`Je hebt een doorlopend krediet van ${euro(L)}. De rente is ${nl(m)}% per maand over het openstaande saldo. Je betaalt elke maand een vast bedrag van ${euro(T0)} (rente + aflossing).<br>Bereken de aflossing in de ${second ? "tweede" : "eerste"} maand.`,
+    second ? a2 : a1, 2, "€", "Aflossing = maandbedrag − rente. De rente bereken je over wat je nog schuldig bent." + (second ? " In maand 2 is de schuld al lager door de aflossing van maand 1." : ""),
+    `Maand 1: rente ${nl(m)}% × ${euro(L)} = ${euro(ren1, 2)}, aflossing ${euro(T0)} − ${euro(ren1, 2)} = ${euro(a1, 2)}.` +
+    (second ? ` Maand 2: rente ${nl(m)}% × ${euro(r2(L - a1), 2)} = ${euro(ren2, 2)}, aflossing ${euro(T0)} − ${euro(ren2, 2)} = ${euro(a2, 2)}.` : ""));
+});
+M("H3", "verzekeren", "Soorten verzekeringen", [
+  ["Welke verzekering is een <b>levensverzekering</b>?", "Overlijdensrisicoverzekering", ["Inboedelverzekering", "Aansprakelijkheidsverzekering", "Autoverzekering"],
+    "Een levensverzekering keert uit bij overlijden of als je een bepaalde leeftijd haalt.", "Bij een levensverzekering hangt de uitkering af van leven of overlijden. De andere drie zijn schadeverzekeringen: die vergoeden schade."],
+  ["Je stoot bij een vriendin per ongeluk haar laptop van tafel. Welke verzekering vergoedt dit?", "Aansprakelijkheidsverzekering", ["Inboedelverzekering", "Opstalverzekering", "Reisverzekering"],
+    "Het gaat om schade aan spullen van iemand anders.", "Een aansprakelijkheidsverzekering betaalt schade die jij bij anderen veroorzaakt. Je eigen spullen vallen daar niet onder."],
+  ["Waarom hebben veel verzekeringen een eigen risico (behalve om minder uit te keren)?", "Mensen zijn dan voorzichtiger", ["Dan hoef je geen premie te betalen", "Dan keert de verzekeraar sneller uit", "Dat is wettelijk verplicht"],
+    "Wat doe jij als je een deel van de schade zelf moet betalen?", "Als je zelf een deel moet betalen, ben je voorzichtiger. Daardoor is er minder schade."],
+  ["Welke verzekering is een <b>schadeverzekering</b>?", "Opstalverzekering", ["Overlijdensrisicoverzekering", "Lijfrenteverzekering", "Uitvaartverzekering"],
+    "Een schadeverzekering vergoedt schade aan iets dat je bezit.", "Een opstalverzekering vergoedt schade aan het huis zelf (bijvoorbeeld door brand). Dat is een schadeverzekering."]
+]);
+M("H3", "lenen", "Vormen van lenen", [
+  ["Wat is het kenmerk van een <b>doorlopend krediet</b>?", "Wat je hebt afgelost, kun je opnieuw opnemen", ["Je wordt pas eigenaar na de laatste termijn", "De rente staat de hele looptijd vast", "Er is een huis als onderpand"],
+    "Denk aan de naam: het krediet ‘loopt door’.", "Bij een doorlopend krediet heb je een kredietlimiet. Afgeloste bedragen kun je weer opnemen."],
+  ["Wat is het verschil tussen <b>huurkoop</b> en <b>koop op afbetaling</b>?", "Bij huurkoop word je pas eigenaar na de laatste termijn", ["Bij huurkoop word je meteen eigenaar", "Bij koop op afbetaling betaal je geen rente", "Bij koop op afbetaling word je nooit eigenaar"],
+    "Wanneer is het product echt van jou?", "Bij koop op afbetaling ben je meteen eigenaar. Bij huurkoop pas als alles is betaald."],
+  ["Waarom is de rente op een hypothecaire lening meestal lager dan op een consumptief krediet?", "De bank heeft het huis als onderpand", ["Een huis is goedkoper dan een auto", "De lening is korter", "De overheid betaalt een deel van de rente"],
+    "Wat kan de bank doen als je niet meer betaalt?", "Bij een hypotheek mag de bank het huis laten verkopen als je niet betaalt. Het risico voor de bank is kleiner, dus de rente is lager."],
+  ["Wat is <b>private lease</b>?", "Je betaalt een vast bedrag per maand voor een auto en wordt nooit eigenaar", ["Je koopt een auto in termijnen", "Je leent geld van een vriend", "Je huurt een huis van een particulier"],
+    "Lease lijkt op huren.", "Bij private lease betaal je een vast maandbedrag voor het gebruik van een auto. De auto blijft van de leasemaatschappij."],
+  ["Wat is een nadeel van lenen voor iets wat je wilt kopen?", "Het wordt duurder door de rente", ["Je kunt het product eerder gebruiken", "Je hoeft niet te sparen", "Je krijgt korting"],
+    "Wat betaal je bovenop het geleende bedrag?", "Door de rente betaal je in totaal meer dan de prijs. Ook zit je jaren vast aan aflossingen. Een voordeel is dat je het product meteen hebt."]
+]);
+M("H3", "opleiding", "Opleiding als investering", [
+  ["Waarom kun je een opleiding zien als een <b>investering</b>?", "Je maakt nu kosten om later meer te verdienen", ["Je krijgt studiefinanciering", "Een opleiding kost geen geld", "Je betaalt geen belasting tijdens je studie"],
+    "Denk aan nu (kosten) en later (opbrengsten).", "Investeren is nu geld en tijd uitgeven om er later meer voor terug te krijgen. Met een diploma verdien je gemiddeld meer."],
+  ["Hoe heet een investering in kennis en vaardigheden van mensen?", "Investering in menselijk kapitaal", ["Investering in vaste activa", "Consumptief krediet", "Vlottende activa"],
+    "Het Engelse woord is ‘human capital’.", "Een opleiding is een investering in menselijk kapitaal (human capital)."],
+  ["Waarom is een opleiding ook goed voor de samenleving?", "Hoger opgeleiden werken productiever en betalen meer belasting", ["Studenten betalen collegegeld", "Scholen maken winst", "Er zijn dan minder banen nodig"],
+    "Wat levert het het land op als mensen beter zijn opgeleid?", "Goed opgeleide mensen werken productiever, verdienen meer (en betalen dus meer belasting) en zijn minder vaak werkloos."]
+]);
+
+/* ===== H4 Sparen en beleggen ===== */
+T("H4", "divrend", "Dividendrendement", () => {
+  const K = rnd(10, 120), d = rnd(20, 400) / 100, ans = r2(d / K * 100);
+  return calc(`Een aandeel heeft een koers van ${euro(K)}. Het bedrijf keert ${euro(d, 2)} dividend per aandeel uit.<br>Bereken het dividendrendement in procenten (2 decimalen).`,
+    ans, 2, "%", "Dividendrendement = dividend ÷ koers × 100%.", `${euro(d, 2)} ÷ ${euro(K)} × 100% = ${nl(ans)}%.`);
+});
+T("H4", "koersrend", "Koersrendement", () => {
+  const K0 = rnd(10, 100), K1 = r2(K0 * (1 + rnd(2, 30) / 100)), ans = r2((K1 - K0) / K0 * 100);
+  return calc(`Je koopt een aandeel voor ${euro(K0)}. Een jaar later is de koers ${euro(K1, 2)}.<br>Bereken het koersrendement in procenten (2 decimalen).`,
+    ans, 2, "%", "Koersrendement = (nieuwe koers − oude koers) ÷ oude koers × 100%.", `(${euro(K1, 2)} − ${euro(K0)}) ÷ ${euro(K0)} × 100% = ${nl(ans)}%.`);
+});
+T("H4", "totaalrend", "Totaal rendement op een aandeel", () => {
+  const K0 = rnd(20, 80), K1 = K0 + rnd(1, 10), d = rnd(50, 300) / 100, ans = r2((d + K1 - K0) / K0 * 100);
+  return calc(`Je koopt een aandeel voor ${euro(K0)}. Je ontvangt ${euro(d, 2)} dividend en aan het eind van het jaar is de koers ${euro(K1)}.<br>Bereken het totale rendement in procenten (2 decimalen).`,
+    ans, 2, "%", "Totaal rendement = (dividend + koerswinst) ÷ aankoopkoers × 100%.",
+    `Koerswinst: ${euro(K1)} − ${euro(K0)} = ${euro(K1 - K0)}. (${euro(d, 2)} + ${euro(K1 - K0)}) ÷ ${euro(K0)} × 100% = ${nl(ans)}%.`);
+});
+T("H4", "coupon", "Couponrendement van een obligatie", () => {
+  const c = pick([2, 2.5, 3, 3.5, 4, 5]), k = rnd(90, 110), ans = r2(c / k * 100);
+  return calc(`Een obligatie heeft een nominale waarde van € 1.000 en een couponrente van ${nl(c)}%. Je koopt de obligatie tegen een koers van ${k}% (dus voor ${euro(k * 10)}).<br>Bereken het couponrendement in procenten (2 decimalen).`,
+    ans, 2, "%", "Interest per jaar = couponrente × nominale waarde. Deel dat door wat je betaald hebt.",
+    `Interest: ${nl(c)}% × € 1.000 = ${euro(c * 10)}. ${euro(c * 10)} ÷ ${euro(k * 10)} × 100% = ${nl(ans)}%.`);
+});
+T("H4", "portefeuille", "Gewogen rendement van een portefeuille", () => {
+  const w = pick([20, 30, 40, 60, 70]), ro = rnd(5, 40) / 10, ra = rnd(10, 120) / 10, ans = r2(w / 100 * ro + (1 - w / 100) * ra);
+  return calc(`Een belegger heeft ${w}% van zijn geld in obligaties en ${100 - w}% in aandelen. Het verwachte rendement is ${nl(ro)}% op de obligaties en ${nl(ra)}% op de aandelen.<br>Bereken het verwachte rendement van de hele portefeuille (2 decimalen).`,
+    ans, 2, "%", "Gewogen gemiddelde: deel × rendement, voor elk deel, en tel op.",
+    `${nl(w / 100)} × ${nl(ro)}% + ${nl(1 - w / 100)} × ${nl(ra)}% = ${nl(ans)}%.`);
+});
+M("H4", "beleggen", "Aandelen en obligaties", [
+  ["De marktrente daalt. Wat gebeurt er met de koers van bestaande obligaties?", "Die stijgt", ["Die daalt", "Die blijft gelijk"],
+    "Een oude obligatie met een vaste, hogere couponrente wordt dan…?", "Nieuwe obligaties geven minder rente. Bestaande obligaties met een hogere vaste rente worden aantrekkelijker, dus hun koers stijgt."],
+  ["Wat is een belegger die obligaties van een bedrijf heeft?", "Een schuldeiser van het bedrijf", ["Een mede-eigenaar van het bedrijf", "Een schuldenaar van het bedrijf", "Een werknemer van het bedrijf"],
+    "Met een obligatie leen je geld uit.", "Een obligatie is een stukje van een lening. De obligatiehouder heeft het bedrijf geld geleend en is dus schuldeiser."],
+  ["Wat ben je als je aandelen van een bedrijf hebt?", "Mede-eigenaar", ["Schuldeiser", "Klant", "Leverancier"],
+    "Een aandeel is een deel van het eigen vermogen.", "Met een aandeel ben je voor een klein stukje eigenaar van het bedrijf. Je krijgt dividend als er winst is."],
+  ["Waarom is beleggen in obligaties minder risicovol dan in aandelen?", "Obligaties hebben een vaste rente en worden afgelost", ["Obligaties hebben altijd een hogere opbrengst", "Aandelen worden altijd afgelost", "Dividend is altijd hoger dan rente"],
+    "Wat staat vast bij een obligatie?", "Een obligatie geeft een vaste interest en wordt aan het eind afgelost. Bij een faillissement gaan obligatiehouders voor aandeelhouders. Dividend en koers van aandelen schommelen meer."],
+  ["Over welk bedrag wordt de couponrente van een obligatie berekend?", "De nominale waarde", ["De beurskoers", "De aankoopprijs", "De emissiekoers"],
+    "Het bedrag dat op de obligatie staat.", "De couponrente is altijd een percentage van de nominale waarde, wat de koers ook is."],
+  ["Op welke twee manieren kun je rendement halen op een aandeel?", "Dividend en koerswinst", ["Rente en aflossing", "Premie en uitkering", "Coupon en aflossing"],
+    "Wat krijg je uitbetaald, en wat gebeurt er met de waarde?", "Op een aandeel verdien je via dividend en via een stijgende koers (koersrendement)."],
+  ["Waarom is spreiden van je beleggingen slim?", "Een verlies op één belegging weegt dan minder zwaar", ["Dan betaal je geen belasting", "Dan is je rendement altijd hoger", "Dan heb je geen kosten"],
+    "Denk aan: niet alle eieren in één mandje.", "Door te spreiden over verschillende aandelen en obligaties is het risico kleiner: als één belegging tegenvalt, vangen de andere dat op."],
+  ["Noem een reden om via een beleggingsfonds te beleggen in plaats van zelf.", "Het fonds kan het risico beter spreiden", ["Een fonds heeft geen risico", "Je krijgt altijd rente", "Een fonds heeft geen kosten"],
+    "Een fonds belegt het geld van heel veel mensen samen.", "Een fonds heeft meer kennis, lagere kosten per belegde euro en kan het geld over veel verschillende beleggingen spreiden."]
+]);
+M("H4", "sparen", "Sparen", [
+  ["Welke spaarvorm geeft meestal de hoogste rente?", "Een deposito dat 5 jaar vaststaat", ["Een vrij opneembare spaarrekening", "Geld op je betaalrekening", "Contant geld thuis"],
+    "Wat krijg je ervoor terug als je je geld lang niet kunt gebruiken?", "Bij een niet-vrij opneembare spaarvorm kan de bank langer met jouw geld werken. Daarom krijg je een hogere rente."],
+  ["Welke regeling zorgt ervoor dat je spaargeld tot € 100.000 per bank veilig is?", "Het depositogarantiestelsel", ["De zorgverzekering", "De bonus-malusregeling", "Het eigenwoningforfait"],
+    "Het gaat om ‘deposito's’ en ‘garantie’.", "Als een bank failliet gaat, krijg je via het depositogarantiestelsel je spaargeld terug tot € 100.000 per persoon per bank."],
+  ["Je zet geld 5 jaar vast tegen een vaste rente. Welk risico loop je?", "De marktrente stijgt en jij zit vast aan de lagere rente", ["De bank mag je geld houden", "Je krijgt helemaal geen rente", "De marktrente daalt en jij krijgt minder"],
+    "Wat gebeurt er als de rente bij andere spaarvormen hoger wordt?", "Je rente staat vast. Als de marktrente stijgt, kun je daar niet van profiteren, want je kunt je geld niet zomaar opnemen."],
+  ["Wat is een nadeel van een vrij opneembare spaarrekening?", "De rente is meestal lager", ["Je kunt er niet bij", "Je betaalt een boete bij opnemen", "Het geld is niet veilig"],
+    "Wat betaal je voor het gemak dat je altijd bij je geld kunt?", "Omdat je altijd bij je geld kunt, krijg je een lagere rente dan bij een deposito."]
+]);
+
+/* ===== H5 Enkelvoudige en samengestelde interest ===== */
+T("H5", "enkelvoudig", "Enkelvoudige interest", () => {
+  const K = rnd(1, 20) * 1000, i = pick([2, 3, 4, 5]), n = rnd(2, 8), ans = K * i / 100 * n;
+  return calc(`Je zet ${euro(K)} op een rekening met ${i}% <b>enkelvoudige</b> interest per jaar. De interest wordt niet bij het saldo opgeteld.<br>Hoeveel interest ontvang je in totaal in ${n} jaar?`,
+    ans, 0, "€", "Bij enkelvoudige interest krijg je elk jaar hetzelfde bedrag: kapitaal × percentage.",
+    `Per jaar: ${i}% × ${euro(K)} = ${euro(K * i / 100)}. In ${n} jaar: ${n} × ${euro(K * i / 100)} = ${euro(ans)}.`);
+});
+T("H5", "eindwaarde", "Eindwaarde (samengestelde interest)", () => {
+  const kw = Math.random() < .35, K = rnd(2, 40) * 500, i = kw ? pick([0.5, 0.75, 1, 1.25]) : pick([1.5, 2, 2.5, 3, 3.5, 4]), n = kw ? rnd(4, 12) : rnd(3, 12);
+  const per = kw ? "kwartaal" : "jaar", ans = r2(K * (1 + i / 100) ** n);
+  return calc(`Je zet ${euro(K)} op een spaarrekening met ${nl(i)}% samengestelde interest per ${per}.<br>Bereken het saldo na ${n} ${kw ? "kwartalen" : "jaar"}.`,
+    ans, 2, "€", `Eindwaarde = bedrag × (1 + i)ⁿ, dus ${euro(K)} × ${f4(1 + i / 100)}^${n}.`,
+    `${euro(K)} × ${f4(1 + i / 100)}^${n} = ${euro(ans, 2)}.`);
+});
+T("H5", "contant", "Contante waarde", () => {
+  const E = rnd(5, 50) * 1000, i = pick([2, 2.5, 3, 4, 5]), n = rnd(3, 10), ans = r2(E / (1 + i / 100) ** n);
+  return calc(`Je wilt over ${n} jaar ${euro(E)} hebben. De bank geeft ${nl(i)}% samengestelde interest per jaar.<br>Hoeveel moet je nu in één keer storten?`,
+    ans, 2, "€", `Contante waarde = eindbedrag ÷ (1 + i)ⁿ.`, `${euro(E)} ÷ ${f4(1 + i / 100)}^${n} = ${euro(ans, 2)}.`);
+});
+T("H5", "omrekenen", "Percentage omrekenen naar een andere periode", () => {
+  if (Math.random() < .5) { const m = pick([0.4, 0.5, 0.6, 0.75, 1]), ans = r2(((1 + m / 100) ** 12 - 1) * 100);
+    return calc(`Een lening kost ${nl(m)}% samengestelde interest per maand.<br>Met welk percentage per jaar komt dat overeen (2 decimalen)?`,
+      ans, 2, "%", `Reken ${f4(1 + m / 100)}^12 uit. Wat boven de 1 uitkomt, is het jaarpercentage.`, `${f4(1 + m / 100)}^12 = ${f4((1 + m / 100) ** 12)}, dus ${nl(ans)}% per jaar.`); }
+  const y = pick([3, 4, 5, 6, 8, 10]), ans = r2(((1 + y / 100) ** (1 / 12) - 1) * 100);
+  return calc(`Een spaarrekening geeft ${y}% samengestelde interest per jaar.<br>Met welk percentage per maand komt dat overeen (2 decimalen)?`,
+    ans, 2, "%", `Reken ${f4(1 + y / 100)}^(1/12) uit. Wat boven de 1 uitkomt, is het maandpercentage.`, `${f4(1 + y / 100)}^(1/12) = ${f4((1 + y / 100) ** (1 / 12))}, dus ${nl(ans)}% per maand.`);
+});
+T("H5", "schuldrest", "Schuldrest en interest na aflossing", () => {
+  const n = pick([5, 8, 10, 20]), a = rnd(1, 20) * 1000, L = a * n, k = rnd(1, n - 1), rest = L - k * a, i = pick([4, 5, 6, 7.5]);
+  if (Math.random() < .5) return calc(`Je leent ${euro(L)} en lost dat in ${n} jaar af met gelijke bedragen per jaar (lineair).<br>Wat is de schuldrest na ${k} jaar?`,
+    rest, 0, "€", "Aflossing per jaar = lening ÷ aantal jaren. Schuldrest = lening − wat je al hebt afgelost.",
+    `Aflossing: ${euro(L)} ÷ ${n} = ${euro(a)} per jaar. Na ${k} jaar: ${euro(L)} − ${k} × ${euro(a)} = ${euro(rest)}.`);
+  const ans = r2(rest * i / 100);
+  return calc(`Je leent ${euro(L)} tegen ${nl(i)}% interest per jaar en lost lineair af in ${n} jaar. De interest betaal je aan het eind van elk jaar over de schuld aan het begin van dat jaar.<br>Hoeveel interest betaal je in jaar ${k + 1}?`,
+    ans, 2, "€", `Bereken eerst de schuldrest na ${k} jaar. Daarover betaal je in jaar ${k + 1} de interest.`,
+    `Aflossing: ${euro(L)} ÷ ${n} = ${euro(a)}. Schuldrest na ${k} jaar: ${euro(rest)}. Interest: ${nl(i)}% × ${euro(rest)} = ${euro(ans, 2)}.`);
+});
+M("H5", "begrip", "Enkelvoudig of samengesteld", [
+  ["Wat is het verschil tussen enkelvoudige en samengestelde interest?", "Bij samengestelde interest krijg je ook interest over de interest", ["Bij enkelvoudige interest krijg je meer", "Bij samengestelde interest is het percentage altijd hoger", "Er is geen verschil"],
+    "Wat gebeurt er met de interest van vorig jaar?", "Bij samengestelde interest wordt de interest bij het saldo opgeteld. Het jaar erna krijg je daar ook interest over: interest op interest."],
+  ["Je leent geld. Wat is voor jou gunstiger: 0,5% samengestelde interest per maand of 6% per jaar?", "6% per jaar", ["0,5% per maand", "Allebei precies even duur"],
+    "Reken 1,005^12 uit.", "1,005^12 = 1,0617. Dus 0,5% per maand is 6,17% per jaar. Als lener betaal je liever 6%."],
+  ["Wat bereken je met de <b>contante waarde</b>?", "Hoeveel een bedrag in de toekomst nu waard is", ["Hoeveel je spaargeld later waard is", "Hoeveel contant geld je in huis hebt", "Hoeveel rente je per maand krijgt"],
+    "Contant = nu.", "De contante waarde is het bedrag dat je nu moet sparen om later een bepaald bedrag te hebben: E ÷ (1 + i)ⁿ."],
+  ["Wat bereken je met de <b>eindwaarde</b>?", "Hoeveel een bedrag van nu later waard is, inclusief interest", ["Hoeveel je nu moet storten", "Hoeveel je per maand aflost", "Wat het laatste aflossingsbedrag is"],
+    "Eind = later.", "De eindwaarde is wat je spaargeld na een aantal perioden waard is: K × (1 + i)ⁿ."]
+]);
+
+/* ===== H6 Woning ===== */
+const hyp = () => { const k = rnd(50, 170), L = k * 3000, a = k * 100, i = pick([3, 3.5, 4, 4.5]); return { L, a, i }; };
+T("H6", "lineair", "Lineaire hypotheek berekenen", () => {
+  const { L, a, i } = hyp(), j = rnd(2, 15), rest = L - (j - 1) * a, rente = r2(rest * i / 100), v = rnd(0, 2);
+  if (v === 0) return calc(`Je sluit een lineaire hypotheek af van ${euro(L)} met een looptijd van 30 jaar.<br>Hoeveel los je per jaar af?`,
+    a, 0, "€", "Bij lineair los je elk jaar hetzelfde bedrag af: lening ÷ looptijd.", `${euro(L)} ÷ 30 = ${euro(a)} per jaar.`);
+  const base = `Je hebt een lineaire hypotheek van ${euro(L)}, looptijd 30 jaar, ${nl(i)}% interest per jaar. Interest wordt betaald over de schuld aan het begin van het jaar.<br>`;
+  if (v === 1) return calc(base + `Bereken de interest in jaar ${j}.`, rente, 2, "€",
+    `Aflossing per jaar: ${euro(L)} ÷ 30. Aan het begin van jaar ${j} heb je al ${j - 1} keer afgelost.`,
+    `Aflossing: ${euro(a)}. Schuld begin jaar ${j}: ${euro(L)} − ${j - 1} × ${euro(a)} = ${euro(rest)}. Interest: ${nl(i)}% × ${euro(rest)} = ${euro(rente, 2)}.`);
+  return calc(base + `Bereken de bruto hypotheeklasten (interest + aflossing) in jaar ${j}.`, r2(rente + a), 2, "€",
+    "Bereken de aflossing per jaar en de interest over de schuld aan het begin van dat jaar. Tel ze op.",
+    `Aflossing: ${euro(a)}. Schuld begin jaar ${j}: ${euro(rest)}. Interest: ${euro(rente, 2)}. Samen: ${euro(r2(rente + a), 2)}.`);
+});
+T("H6", "annuiteit", "Annuïteitenhypotheek: rente- en aflossingsdeel", () => {
+  const L = rnd(150, 500) * 1000, i = pick([3, 3.5, 4, 4.5]), A = r2(L * (i / 100) / (1 - (1 + i / 100) ** -30));
+  const int1 = r2(L * i / 100), afl1 = r2(A - int1), int2 = r2((L - afl1) * i / 100);
+  const base = `Je hebt een annuïteitenhypotheek van ${euro(L)}, looptijd 30 jaar, ${nl(i)}% interest. De annuïteit is ${euro(A, 2)} per jaar.<br>`;
+  if (Math.random() < .5) return calc(base + "Bereken de aflossing in het eerste jaar.", afl1, 2, "€",
+    "Annuïteit = interest + aflossing. Bereken eerst de interest in jaar 1.", `Interest jaar 1: ${nl(i)}% × ${euro(L)} = ${euro(int1, 2)}. Aflossing: ${euro(A, 2)} − ${euro(int1, 2)} = ${euro(afl1, 2)}.`);
+  return calc(base + "Bereken de interest in het tweede jaar.", int2, 2, "€",
+    "Bereken eerst hoeveel je in jaar 1 aflost (annuïteit − interest). De schuld wordt dan lager.",
+    `Jaar 1: interest ${euro(int1, 2)}, aflossing ${euro(afl1, 2)}. Schuld begin jaar 2: ${euro(r2(L - afl1), 2)}. Interest jaar 2: ${nl(i)}% × ${euro(r2(L - afl1), 2)} = ${euro(int2, 2)}.`);
+});
+T("H6", "fiscaal", "Belastingvoordeel en netto lasten", () => {
+  const { L, a, i } = hyp(), t = pick([36, 37, 38]), int1 = r2(L * i / 100);
+  if (Math.random() < .5) { const W = rnd(250, 600) * 1000, f = r2(W * 0.0035), ans = r2(t / 100 * (int1 - f));
+    return calc(`Je betaalt dit jaar ${euro(int1, 2)} hypotheekrente. De WOZ-waarde van je huis is ${euro(W)} en het eigenwoningforfait is 0,35% daarvan. Je belastingtarief is ${t}%.<br>Bereken je belastingvoordeel.`,
+      ans, 2, "€", "Aftrekbaar = hypotheekrente − eigenwoningforfait. Het voordeel is je belastingtarief daarover.",
+      `Forfait: 0,35% × ${euro(W)} = ${euro(f, 2)}. Aftrekbaar: ${euro(int1, 2)} − ${euro(f, 2)} = ${euro(r2(int1 - f), 2)}. Voordeel: ${t}% × ${euro(r2(int1 - f), 2)} = ${euro(ans, 2)}.`); }
+  const ans = r2((int1 * (1 - t / 100) + a) / 12);
+  return calc(`Je hebt een lineaire hypotheek van ${euro(L)}, looptijd 30 jaar, ${nl(i)}% interest. Over de interest krijg je ${t}% belastingvoordeel (reken voor het gemak zonder eigenwoningforfait).<br>Bereken je netto maandlasten in het eerste jaar.`,
+    ans, 2, "€", `Netto interest = interest × ${100 - t}%. Tel de aflossing erbij op en deel door 12.`,
+    `Interest: ${euro(int1, 2)}, netto ${100 - t}% = ${euro(r2(int1 * (1 - t / 100)), 2)}. Aflossing: ${euro(a)}. (${euro(r2(int1 * (1 - t / 100)), 2)} + ${euro(a)}) ÷ 12 = ${euro(ans, 2)}.`);
+});
+T("H6", "kostenkoper", "Overdrachtsbelasting", () => {
+  const K = rnd(250, 700) * 1000, ans = K * 0.02;
+  return calc(`Je koopt een bestaand huis voor ${euro(K)}. Je betaalt 2% overdrachtsbelasting.<br>Hoeveel overdrachtsbelasting betaal je?`,
+    ans, 0, "€", "2% van de koopsom.", `2% × ${euro(K)} = ${euro(ans)}.`);
+});
+M("H6", "hypotheek", "Hypotheek: begrippen", [
+  ["Wie is bij een hypotheek de <b>hypotheekgever</b>?", "De koper die geld leent", ["De bank", "De notaris", "De makelaar"],
+    "De hypotheekgever ‘geeft’ de bank een recht op het huis.", "De koper (geldlener) geeft de bank het recht van hypotheek: het recht om het huis te laten verkopen als hij niet betaalt. De bank is hypotheeknemer."],
+  ["Wie regelt de akte van levering en de inschrijving in het kadaster?", "De notaris", ["De makelaar", "De bank", "De gemeente"],
+    "Wie maakt officiële aktes op?", "De notaris maakt de akte van levering en de hypotheekakte op en schrijft ze in bij het kadaster."],
+  ["Hoe verlopen de bruto lasten bij een <b>lineaire</b> hypotheek?", "Ze dalen elk jaar", ["Ze blijven gelijk", "Ze stijgen elk jaar"],
+    "De aflossing is elk jaar gelijk. Wat gebeurt er met de rente?", "Je lost elk jaar hetzelfde af. De schuld wordt kleiner, dus de rente daalt. Daardoor dalen de lasten."],
+  ["Hoe verlopen de bruto lasten bij een <b>annuïteitenhypotheek</b>?", "Ze blijven elk jaar gelijk", ["Ze dalen elk jaar", "Ze stijgen elk jaar"],
+    "Annuïteit = rente + aflossing samen.", "De annuïteit blijft gelijk. Het rentedeel daalt en het aflossingsdeel stijgt. Netto (na belastingvoordeel) stijgen de lasten wel."],
+  ["Waarom stijgen de netto lasten van een annuïteitenhypotheek elk jaar?", "Het rentedeel daalt, dus het belastingvoordeel ook", ["De rente stijgt elk jaar", "De aflossing wordt kleiner", "Het eigenwoningforfait daalt"],
+    "Alleen de rente is aftrekbaar.", "Alleen het rentedeel is aftrekbaar. Dat wordt elk jaar kleiner, dus het belastingvoordeel daalt en je netto lasten stijgen."],
+  ["Voor wie is een annuïteitenhypotheek vooral geschikt?", "Iemand van wie het inkomen nog gaat stijgen", ["Iemand van wie het inkomen gaat dalen", "Iemand die geen belasting betaalt", "Iemand die het huis snel weer verkoopt"],
+    "Zijn de lasten in het begin hoger of lager dan bij lineair?", "De lasten zijn in het begin lager dan bij lineair. Dat past bij iemand die nu nog weinig verdient en later meer."],
+  ["Wat betekent het als een huis ‘onder water staat’?", "De hypotheekschuld is hoger dan de waarde van het huis", ["Het huis heeft waterschade", "De rente is hoger dan de aflossing", "Het huis staat in een overstromingsgebied"],
+    "Vergelijk de schuld met de waarde.", "Als de woningwaarde lager is dan de openstaande schuld, blijft er bij verkoop een restschuld over."],
+  ["Waarom is een hypotheek met NHG (Nationale Hypotheek Garantie) gunstig?", "Het risico voor de bank is kleiner, dus de rente is lager", ["Je hoeft niet af te lossen", "Je krijgt huurtoeslag", "De notaris is gratis"],
+    "NHG staat garant als je niet meer kunt betalen.", "Bij NHG is er een garantie als je de hypotheek niet meer kunt betalen. De bank loopt minder risico en vraagt daarom een lagere rente."]
+]);
+M("H6", "huren", "Huren of kopen", [
+  ["Het dak van een huurhuis lekt en moet worden gerepareerd. Wie betaalt?", "De verhuurder", ["De huurder", "De gemeente", "De inboedelverzekering van de huurder"],
+    "Is dit klein of groot onderhoud?", "Groot onderhoud (zoals het dak) is voor de verhuurder. Klein onderhoud (zoals een kraanleertje) is voor de huurder."],
+  ["Wat is een voordeel van huren ten opzichte van kopen?", "Je kunt makkelijker verhuizen", ["Je bouwt vermogen op", "Je krijgt hypotheekrenteaftrek", "Je mag alles verbouwen"],
+    "Wat is lastig als je een eigen huis hebt en snel weg wilt?", "Een huurhuis kun je opzeggen. Een koophuis moet je eerst verkopen. Huren past dus als je snel gaat verhuizen of geen eigen geld hebt."],
+  ["Wat is een voordeel van kopen ten opzichte van huren?", "Je bouwt vermogen op", ["Je betaalt geen onderhoud", "Je hoeft geen opstalverzekering", "Je betaalt geen OZB"],
+    "Van wie is de waardestijging van het huis?", "Als eigenaar bouw je vermogen op, en de waardestijging is voor jou. Wel betaal je zelf onderhoud, opstalverzekering en OZB."],
+  ["Wie betaalt de onroerendezaakbelasting (OZB) voor een woning?", "De eigenaar", ["De huurder", "De bank", "De makelaar"],
+    "De belasting gaat over het bezit van het huis.", "De gemeente stuurt de OZB-aanslag naar de eigenaar. Die hangt af van de WOZ-waarde."]
+]);
+
+/* ===== H7 Familie ===== */
+T("H7", "behoefte", "Behoefte partneralimentatie", () => {
+  const X = rnd(25, 70) * 100, b = rnd(5, Math.floor(.55 * X / 100)) * 100, ans = .6 * X - b;
+  return calc(`Tijdens het huwelijk was het netto gezinsinkomen ${euro(X)} per maand. Na de scheiding verdient Sanne zelf ${euro(b)} netto per maand.<br>Bereken haar behoefte aan partneralimentatie per maand. Gebruik de vuistregel van 60% van het netto gezinsinkomen.`,
+    Math.round(ans), 0, "€", "Behoefte = 60% van het netto gezinsinkomen − wat ze zelf verdient.",
+    `60% × ${euro(X)} = ${euro(.6 * X)}. Min eigen inkomen: ${euro(.6 * X)} − ${euro(b)} = ${euro(ans)}.`);
+});
+T("H7", "pensioen", "Pensioenverdeling bij scheiding", () => {
+  const V = rnd(0, 40) * 100, P = rnd(20, 150) * 100, T0 = V + P;
+  if (!V || Math.random() < .4) return calc(`Tijdens het huwelijk heeft Daan ${euro(P)} ouderdomspensioen per jaar opgebouwd. Ze scheiden.<br>Op hoeveel pensioen per jaar heeft zijn ex-partner recht?`,
+    P / 2, 0, "€", "De ex-partner krijgt de helft van het pensioen dat tijdens het huwelijk is opgebouwd.", `50% × ${euro(P)} = ${euro(P / 2)}.`);
+  return calc(`Daan heeft in totaal ${euro(T0)} ouderdomspensioen per jaar opgebouwd. Daarvan bouwde hij ${euro(V)} op vóór het huwelijk. Ze scheiden.<br>Op hoeveel pensioen per jaar heeft zijn ex-partner recht?`,
+    P / 2, 0, "€", "Alleen het pensioen dat tijdens het huwelijk is opgebouwd, wordt gedeeld.",
+    `Tijdens het huwelijk: ${euro(T0)} − ${euro(V)} = ${euro(P)}. De helft: ${euro(P / 2)}.`);
+});
+T("H7", "kinder", "Kinderalimentatie naar draagkracht", () => {
+  const k = rnd(30, 90) * 10, a = rnd(30, 120) * 10, b = rnd(20, 100) * 10, ans = r2(k * a / (a + b));
+  return calc(`De kosten van de kinderen zijn ${euro(k)} per maand. De ouders betalen naar verhouding van hun draagkracht: vader ${euro(a)} en moeder ${euro(b)}.<br>Bereken het deel van de vader.`,
+    ans, 2, "€", "Deel vader = kosten × draagkracht vader ÷ (draagkracht vader + draagkracht moeder).",
+    `${euro(k)} × ${euro(a)} ÷ (${euro(a)} + ${euro(b)}) = ${euro(ans, 2)}.`);
+});
+T("H7", "duur", "Duur van partneralimentatie", () => {
+  const Y = pick([2, 4, 6, 8, 12, 15]), ans = Math.min(Y / 2, 5);
+  return calc(`Mila en Ruben waren ${Y} jaar getrouwd en hebben geen kinderen. Mila is nog lang niet met pensioen.<br>Hoeveel jaar moet Ruben maximaal partneralimentatie betalen? Gebruik de hoofdregel.`,
+    ans, 1, "jaar", "Hoofdregel: de helft van de duur van het huwelijk, met een maximum.",
+    `Hoofdregel: de helft van de huwelijksduur, maar maximaal 5 jaar. De helft van ${Y} is ${nl(Y / 2)}${Y / 2 > 5 ? ", dus het maximum van 5 jaar geldt" : ""}. Antwoord: ${nl(ans)} jaar.`);
+});
+M("H7", "huwelijk", "Huwelijk en vermogen", [
+  ["Welk stelsel geldt automatisch als je na 1 januari 2018 trouwt zonder huwelijkse voorwaarden?", "Beperkte gemeenschap van goederen", ["Algehele gemeenschap van goederen", "Koude uitsluiting", "Geregistreerd partnerschap"],
+    "Sinds 2018 is de gemeenschap kleiner dan vroeger.", "Sinds 2018 geldt de beperkte gemeenschap van goederen: alleen wat je tijdens het huwelijk samen opbouwt is gezamenlijk. Wat je vóór het huwelijk had, en erfenissen en schenkingen, blijven privé."],
+  ["Femke erft tijdens haar huwelijk (beperkte gemeenschap) € 50.000 van haar oma. Van wie is dat geld?", "Van Femke alleen (privévermogen)", ["Van Femke en haar partner samen", "Van haar partner", "Van de staat"],
+    "Hoe worden erfenissen behandeld bij de beperkte gemeenschap?", "Erfenissen en schenkingen blijven bij de beperkte gemeenschap van goederen privévermogen."],
+  ["Hoe leg je huwelijkse voorwaarden vast?", "In een akte bij de notaris", ["In een brief aan de gemeente", "Mondeling bij de bruiloft", "Bij de bank"],
+    "Welke jurist maakt officiële aktes op?", "Huwelijkse voorwaarden worden bij de notaris vastgelegd en ingeschreven in het huwelijksgoederenregister."],
+  ["Waarom worden huwelijkse voorwaarden ingeschreven in het huwelijksgoederenregister?", "Zodat anderen, zoals schuldeisers, ze kunnen inzien", ["Zodat je minder belasting betaalt", "Zodat de bruiloft goedkoper is", "Zodat de kinderen erven"],
+    "Voor wie is het belangrijk om te weten welk vermogen van wie is?", "Door de inschrijving kunnen schuldeisers en anderen nagaan welke bezittingen van wie zijn."],
+  ["Voor welke handeling heb je toestemming van je echtgenoot nodig?", "Het verkopen van de echtelijke woning", ["Het kopen van boodschappen", "Het openen van een eigen spaarrekening", "Het betalen van je telefoonrekening"],
+    "Het gaat om iets met grote gevolgen voor jullie samen.", "Voor handelingen met grote gevolgen voor het gezin, zoals het verkopen of verhuren van de echtelijke woning of koop op afbetaling, is toestemming van de partner nodig."],
+  ["Hoe kunnen samenwonende partners (niet getrouwd) afspraken over geld vastleggen?", "Met een samenlevingscontract", ["Met huwelijkse voorwaarden", "Met een echtscheidingsconvenant", "Met een hypotheekakte"],
+    "Er is geen huwelijk, dus ook geen huwelijkse voorwaarden.", "In een samenlevingscontract (vaak bij de notaris) leggen samenwoners afspraken vast over kosten, bezittingen en wat er gebeurt als ze uit elkaar gaan."]
+]);
+M("H7", "scheiden", "Scheiden en alimentatie", [
+  ["Wie kan een verzoek tot echtscheiding indienen bij de rechter?", "Alleen een advocaat", ["De gemeente", "Elk van de partners zelf", "De notaris"],
+    "Wie mag procederen bij de rechtbank?", "Een echtscheidingsverzoek moet altijd via een advocaat bij de rechtbank worden ingediend."],
+  ["Wat is de wettelijke grond voor echtscheiding?", "Duurzame ontwrichting van het huwelijk", ["Een ruzie", "Verhuizing naar het buitenland", "Een nieuwe baan"],
+    "Het huwelijk is blijvend kapot.", "De enige grond voor echtscheiding is duurzame ontwrichting: samenleven is ondraaglijk geworden en herstel is niet te verwachten."],
+  ["Wat wordt bij alimentatie verstaan onder <b>draagkracht</b>?", "Wat iemand kan betalen: inkomen min eigen lasten", ["Hoeveel iemand nodig heeft om te leven", "Het inkomen van de kinderen", "De waarde van het huis"],
+    "Hoeveel kan iemand ‘dragen’?", "Draagkracht = de financiële middelen van iemand (inkomen, vermogen) min zijn eigen lasten. Behoefte is wat de ander nodig heeft."],
+  ["Wat wordt bij partneralimentatie verstaan onder <b>behoefte</b>?", "Wat de ex-partner nodig heeft om ongeveer zo te leven als tijdens het huwelijk", ["Wat de betaler kan missen", "Het inkomen van de kinderen", "Het pensioen van beide partners"],
+    "Het gaat om de welstand waaraan iemand gewend was.", "De behoefte gaat uit van de welstand tijdens het huwelijk. Een vuistregel is 60% van het netto gezinsinkomen, min het eigen inkomen."],
+  ["Hoe heet de schriftelijke afspraak die partners maken over de gevolgen van hun scheiding?", "Echtscheidingsconvenant", ["Samenlevingscontract", "Huwelijkse voorwaarden", "Hypotheekakte"],
+    "Het woord ‘convenant’ betekent afspraak.", "In een echtscheidingsconvenant leggen ze afspraken vast over bijvoorbeeld het huis, alimentatie en pensioen."],
+  ["Een echtpaar met een kind van 4 jaar scheidt. Tot wanneer duurt de partneralimentatie dan maximaal?", "Tot het jongste kind 12 jaar is", ["Altijd maximaal 5 jaar", "Tot het kind 18 jaar is", "Voor altijd"],
+    "Er is een uitzondering op de hoofdregel voor jonge kinderen.", "Met kinderen onder de 12 jaar duurt de partneralimentatie tot het jongste kind 12 is."]
+]);
+
+/* ---------- Per onderwerp bijhouden: hoe vaak goed/fout en of Evi het lastig vindt ---------- */
+const topicStat = id => (state.topics[id] ||= { s: 0, ok: 0, h: 0, w: 0, f: 0, flag: false });
+const errRate = s => s.s ? (s.w + 0.5 * s.h) / s.s : 0;
+const oftenWrong = s => s.s >= 2 && errRate(s) >= 0.5;
+const isHard = t => { const s = state.topics[t.id]; return !!s && (s.flag || oftenWrong(s)); };
+// Lastige en vaak foute onderwerpen komen vaker voorbij; nog niet geoefende iets vaker dan al beheerste.
+const weight = t => { const s = state.topics[t.id]; if (!s) return 1.5; return 1 + (s.flag ? 4 : 0) + 3 * errRate(s); };
+const chapterOf = id => CHAPTERS.find(c => c.id === id);
+
+function chooseTopics(pool, n) {
+  const out = []; let cand = pool.slice();
+  for (let k = 0; k < n; k++) {
+    if (!cand.length) cand = pool.slice();
+    const total = cand.reduce((a, t) => a + weight(t), 0);
+    let r = Math.random() * total, j = 0;
+    for (; j < cand.length - 1; j++) { r -= weight(cand[j]); if (r <= 0) break; }
+    out.push(cand[j]); cand.splice(j, 1);
+  }
+  return out;
+}
+function poolFor(m) {
+  if (m === "hard") return BANK.filter(isHard);
+  if (m === "mix") return BANK;
+  return BANK.filter(t => t.ch === m);
+}
+function chapterProgress(ch) {
+  let answered = 0, ok = 0, hard = 0;
+  for (const t of BANK.filter(t => t.ch === ch)) { const s = state.topics[t.id]; if (!s) continue; answered += s.s; ok += s.ok; if (isHard(t)) hard++; }
+  return { answered, ok, hard, pct: answered ? Math.round(ok / answered * 100) : 0 };
+}
+const fmtAnswer = q => q.unit === "€" ? euro(q.answer, q.dec === 2 ? 2 : 0) : q.unit === "%" ? nl(q.answer) + "%" : nl(q.answer) + (q.unit ? " " + q.unit : "");
+const tolerance = q => q.dec === 2 ? 0.011 : q.dec === 1 ? 0.051 : 0.5;
+
+/* ---------- Menu ---------- */
+let mode = "mix";
+function showHome() {
+  $("roundbox").style.display = "none";
+  const c = $("card");
+  c.className = "card home"; void c.offsetWidth; c.classList.add("in");
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((SE_DATE - today) / 864e5);
+  const hardN = BANK.filter(isHard).length;
+  c.innerHTML = `
+    <div class="home-head"><h2>Wat ga je oefenen?</h2>${days > 0 ? `<span class="count">📅 Nog ${days} ${days === 1 ? "dag" : "dagen"} tot je SE</span>` : ""}</div>
+    <p class="sub">SE toetsweek 1: H20 t/m H22 en H3 t/m H7</p>
+    <button class="btn full big" data-mode="mix">🎲 Alles door elkaar</button>
+    <button class="btn full big hard-mode" data-mode="hard" ${hardN ? "" : "disabled"}>😵 Mijn lastige onderwerpen${hardN ? ` (${hardN})` : ""}</button>
+    ${hardN ? "" : `<p class="help">Vind je iets moeilijk? Tik tijdens het oefenen op <b>😵 Lastig</b>. Dat onderwerp komt dan vaker terug en verschijnt hier.</p>`}
+    <div class="chapters">${CHAPTERS.map(ch => {
+      const p = chapterProgress(ch.id);
+      return `<button class="chap" data-mode="${ch.id}">
+        <span class="chap-top"><b>${ch.id}</b>${p.hard ? `<span class="chap-hard">😵 ${p.hard}</span>` : ""}</span>
+        <span class="chap-name">${ch.name}</span>
+        <span class="mini"><i style="width:${p.pct}%"></i></span>
+        <small>${p.answered ? `${p.ok} van ${p.answered} in één keer goed` : "Nog niet geoefend"}</small></button>`;
+    }).join("")}</div>
+    <button class="link center" id="overview">📊 Bekijk mijn overzicht</button>`;
+  c.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; newRound(); });
+  $("overview").onclick = openOverview;
+}
 
 /* ---------- Ronde ---------- */
 const ROUND = 5;
 let round, idx, tries, current, done;
 
 function newRound() {
-  // Wissel begrippen en berekeningen af, in willekeurige volgorde.
-  const order = shuffle([0, 1, 2, 0, pick([1, 2])]);
-  round = { qs: order.map(i => makers[i]()), results: [], points: 0 };
+  const pool = poolFor(mode);
+  if (!pool.length) { mode = "mix"; return newRound(); }
+  let picks = chooseTopics(pool, Math.min(ROUND, pool.length));
+  // Weinig lastige onderwerpen? Vul aan met herhaling en andere onderwerpen uit dezelfde hoofdstukken.
+  if (picks.length < ROUND) {
+    const chs = new Set(pool.map(t => t.ch)), fill = shuffle(BANK.filter(t => chs.has(t.ch) && !pool.includes(t)));
+    while (picks.length < ROUND) picks.push(picks.length % 2 && fill.length ? fill.pop() : pick(pool));
+    picks = shuffle(picks);
+  }
+  round = { qs: picks.map(t => Object.assign(t.make(), { tid: t.id, ch: t.ch, label: t.label })), results: [], points: 0 };
   idx = 0;
   $("roundbox").style.display = "";
   showQuestion();
@@ -316,8 +910,14 @@ function renderSteps() {
   s.style.setProperty("--n", ROUND);
   s.innerHTML = Array.from({ length: ROUND }, (_, i) =>
     `<span class="${round.results[i] || (i === idx ? "now" : "")}"></span>`).join("");
-  $("roundtext").textContent = `Vraag ${Math.min(idx + 1, ROUND)} van ${ROUND}`;
-  $("roundscore").textContent = round.points ? `+${round.points} ⭐ deze ronde` : "";
+  const m = mode === "mix" ? "Alles door elkaar" : mode === "hard" ? "Lastige onderwerpen" : mode + " " + chapterOf(mode).name;
+  $("roundtext").textContent = `Vraag ${Math.min(idx + 1, ROUND)} van ${ROUND} · ${m}`;
+  $("roundscore").textContent = round.points ? `+${round.points} ⭐` : "";
+}
+
+function hardBtnHtml() {
+  const on = topicStat(current.tid).flag;
+  return `<button class="hardbtn ${on ? "on" : ""}" id="hard" aria-pressed="${on}">${on ? "💜 Lastig" : "😵 Lastig"}</button>`;
 }
 
 function showQuestion() {
@@ -327,25 +927,40 @@ function showQuestion() {
   c.className = "card";
   void c.offsetWidth; c.classList.add("in");
   const keys = ["A", "B", "C", "D"];
-  c.innerHTML = `<span class="tag">${current.tag}</span><p class="q">${current.q}</p>` +
+  const short = current.options && current.options.every(o => o.length <= 18);
+  const optClass = current.options && current.options.length === 2 ? "opts two" : short ? "opts grid" : "opts";
+  c.innerHTML = `<div class="qhead"><span class="tag">${current.ch} · ${current.label}</span>${hardBtnHtml()}</div><p class="q">${current.q}</p>` +
     (current.input
-      ? `<form class="answer" id="f"><input id="in" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Antwoord" aria-label="Jouw antwoord"><button class="btn">Controleer</button></form>`
-      : `<div class="opts grid">${current.options.map((o, i) => `<button class="opt" data-o="${o}"><span class="key">${keys[i]}</span><span>${o}</span></button>`).join("")}</div>`) +
+      ? `<form class="answer" id="f"><input id="in" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Antwoord${current.unit ? " in " + current.unit : ""}" aria-label="Jouw antwoord"><button class="btn">Controleer</button></form>`
+      : `<div class="${optClass}">${current.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${keys[i]}</span><span>${o}</span></button>`).join("")}</div>`) +
     `<div class="fb" id="fb"></div><button class="btn full" id="next" hidden>${idx + 1 < ROUND ? "Volgende vraag →" : "Bekijk je resultaat 🎉"}</button>`;
 
+  $("hard").onclick = toggleHard;
   if (current.input) {
     $("f").onsubmit = e => {
       e.preventDefault();
       const v = $("in").value.trim();
       if (!v) return $("in").focus();
-      check(Math.abs(num(v) - current.answer) < 0.01, null);
+      const n = num(v);
+      if (isNaN(n)) { $("fb").className = "fb hint"; $("fb").innerHTML = "Typ alleen een getal, bijvoorbeeld <b>1250</b> of <b>12,50</b>."; return; }
+      check(Math.abs(n - current.answer) <= tolerance(current), null);
     };
     // Op een telefoon niet meteen het toetsenbord openen; op tablet/computer wel focussen.
     if (matchMedia("(min-width: 600px) and (hover: hover)").matches) $("in").focus();
   } else {
-    c.querySelectorAll("[data-o]").forEach(b => b.onclick = () => check(b.dataset.o === current.answer, b));
+    c.querySelectorAll("[data-i]").forEach(b => b.onclick = () => check(current.options[+b.dataset.i] === current.answer, b));
   }
   $("next").onclick = () => { idx++; idx < ROUND ? showQuestion() : endRound(); };
+}
+
+function toggleHard() {
+  const s = topicStat(current.tid);
+  s.flag = !s.flag;
+  if (s.flag) { s.f++; s.fl = Date.now(); toast("💜 Genoteerd! Dit komt vaker terug"); }
+  else toast("Oké, niet meer gemarkeerd als lastig");
+  save();
+  $("hard").outerHTML = hardBtnHtml();
+  $("hard").onclick = toggleHard;
 }
 
 function check(ok, btn) {
@@ -368,9 +983,10 @@ function check(ok, btn) {
   } else {
     finish("no", 0);
     if (btn) btn.classList.add("wrong");
-    c.querySelectorAll("[data-o]").forEach(b => { if (b.dataset.o === current.answer) b.classList.add("right"); });
+    c.querySelectorAll("[data-i]").forEach(b => { if (current.options[+b.dataset.i] === current.answer) b.classList.add("right"); });
     fb.className = "fb no";
-    fb.innerHTML = `Het juiste antwoord is <strong>${current.input ? nl(current.answer) : current.answer}</strong>.<br>${current.explain}`;
+    fb.innerHTML = `Het juiste antwoord is <strong>${current.input ? fmtAnswer(current) : current.answer}</strong>.<br>${current.explain}` +
+      (topicStat(current.tid).flag ? "" : `<br><small>Vond je dit lastig? Tik dan op 😵 Lastig hierboven.</small>`);
   }
 }
 
@@ -379,8 +995,10 @@ function finish(result, pts) {
   const before = levelOf(state.points);
   round.results[idx] = result; round.points += pts;
   state.answered++; state.points += pts;
-  if (result === "ok") { state.correct++; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak); }
-  else state.streak = 0;
+  const s = topicStat(current.tid);
+  s.s++; s.last = Date.now();
+  if (result === "ok") { s.ok++; state.correct++; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak); }
+  else { result === "hint" ? s.h++ : s.w++; state.streak = 0; }
   save();
   document.querySelectorAll("#card .opt, #card input, #card form .btn").forEach(el => el.disabled = true);
   $("next").hidden = false;
@@ -410,10 +1028,54 @@ function endRound() {
       <div class="stat"><b>${state.bestStreak}</b><small>beste reeks</small></div>
       <div class="stat"><b>${state.rounds}</b><small>rondes gespeeld</small></div>
     </div>
-    <button class="btn full" id="again">Nog een ronde 💪</button>`;
+    <button class="btn full" id="again">Nog een ronde 💪</button>
+    <button class="btn full ghost" id="menu">Ander onderwerp kiezen</button>`;
   $("again").onclick = newRound;
+  $("menu").onclick = showHome;
   if (stars === 3) burst(180);
   checkUnlocks();
+}
+
+/* ---------- Overzicht: per hoofdstuk en de lastige onderwerpen ---------- */
+function hardList() {
+  return BANK.filter(isHard).map(t => ({ t, s: state.topics[t.id] }))
+    .sort((a, b) => (b.s.flag - a.s.flag) || (b.s.f - a.s.f) || (errRate(b.s) - errRate(a.s)));
+}
+function overviewText() {
+  const d = new Date().toLocaleDateString("nl-NL");
+  const lines = [`Overzicht Evi, bedrijfseconomie (${d})`, "", "Per hoofdstuk (in één keer goed / beantwoord):"];
+  for (const ch of CHAPTERS) { const p = chapterProgress(ch.id); lines.push(`- ${ch.id} ${ch.name}: ${p.answered ? `${p.ok}/${p.answered} (${p.pct}%)` : "nog niet geoefend"}`); }
+  const h = hardList();
+  lines.push("", "Lastige onderwerpen:");
+  if (!h.length) lines.push("- (nog geen)");
+  for (const { t, s } of h) lines.push(`- ${t.ch} ${t.label}: ${s.flag ? `${s.f}× lastig getikt` : "vaak fout"}, ${s.ok}/${s.s} in één keer goed`);
+  return lines.join("\n");
+}
+function openOverview() {
+  const rows = CHAPTERS.map(ch => {
+    const p = chapterProgress(ch.id);
+    return `<tr><td><b>${ch.id}</b> ${ch.name}</td><td>${p.answered || "–"}</td><td>${p.answered ? p.pct + "%" : "–"}</td><td>${p.hard ? "😵 " + p.hard : ""}</td></tr>`;
+  }).join("");
+  const h = hardList();
+  const list = h.length ? `<ul class="hardlist">${h.map(({ t, s }) => `<li>
+      <div><b>${t.label}</b><small>${t.ch} · ${s.flag ? `${s.f}× lastig getikt` : "vaak fout"} · ${s.ok} van ${s.s} in één keer goed</small></div>
+      ${s.flag ? `<button class="btn ghost small" data-unflag="${t.id}">✓ Gaat nu goed</button>` : ""}</li>`).join("")}</ul>`
+    : `<p class="help">Nog geen lastige onderwerpen. Tik tijdens het oefenen op 😵 Lastig als je iets moeilijk vindt.</p>`;
+  openSheet(`<div class="sheet-head"><h2>Mijn overzicht 📊</h2><button class="x" id="close" aria-label="Sluiten">×</button></div>
+    <table class="ov"><thead><tr><th>Hoofdstuk</th><th>Vragen</th><th>Goed</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <h3>😵 Lastige onderwerpen</h3>
+    <p class="help" style="margin-top:0">Onderwerpen waar je op 😵 Lastig hebt getikt, of die je vaak fout had. Die komen vaker terug.</p>
+    ${list}
+    <button class="btn full ghost" id="copy">📋 Kopieer overzicht</button>`);
+  $("close").onclick = closeSheet;
+  document.querySelectorAll("[data-unflag]").forEach(b => b.onclick = () => {
+    const s = topicStat(b.dataset.unflag); s.flag = false; save(); toast("👍 Top, goed bezig!"); openOverview();
+  });
+  $("copy").onclick = async () => {
+    const text = overviewText();
+    try { await navigator.clipboard.writeText(text); toast("📋 Gekopieerd!"); }
+    catch { prompt("Kopieer deze tekst:", text); }
+  };
 }
 
 /* ---------- Stickers en thema's (Evi's favorieten) ----------
@@ -450,7 +1112,7 @@ const STICKERS = [
   { id: "plave", name: "Virtuele ster", fan: "PLAVE", art: "💫", bg: "linear-gradient(135deg,#6a5acd,#b8a9ff)",
     quote: "Zij zijn virtueel, jouw punten zijn echt.", text: "8 goed op rij.", req: "8 goed op rij", cond: s => s.bestStreak >= 8 },
   { id: "marvel", name: "Avengers, assemble!", fan: "Marvel", art: "💥", bg: "linear-gradient(135deg,#b11313,#f2c230)",
-    quote: "Nieuwe superkracht: ratio's berekenen.", text: "5 rondes gespeeld.", req: "Speel 5 rondes", cond: s => s.rounds >= 5 },
+    quote: "Nieuwe superkracht: break-even berekenen.", text: "5 rondes gespeeld.", req: "Speel 5 rondes", cond: s => s.rounds >= 5 },
   { id: "silver", name: "Silver Palace", fan: "Silver Palace", art: "🏰", bg: "linear-gradient(135deg,#7f8c99,#dfe6ec)",
     quote: "De poort van het paleis gaat voor je open.", text: "Level 6 gehaald.", req: "Bereik level 6", cond: s => s.level >= 6 },
   { id: "bl", name: "Kijkpauze verdiend", fan: "Thai BL", art: "📺", bg: "linear-gradient(135deg,#ff9a9e,#fecfef)",
@@ -481,7 +1143,7 @@ function setTheme(id) {
 
 /* Pop-up */
 function openSheet(html) { $("sheet").innerHTML = html; $("modal").classList.add("open"); }
-function closeSheet() { $("modal").classList.remove("open"); if (unlockQueue.length) setTimeout(showNextUnlock, 300); }
+function closeSheet() { $("modal").classList.remove("open"); if (unlockQueue.length) setTimeout(showNextUnlock, 300); else if ($("card").classList.contains("home")) showHome(); }
 $("modal").addEventListener("click", e => { if (e.target.id === "modal") closeSheet(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && $("modal").classList.contains("open")) closeSheet(); });
 
@@ -635,13 +1297,14 @@ function tick() {
 
 /* ---------- Start ---------- */
 $("reset").onclick = () => {
-  if (confirm("Weet je zeker dat je al je punten en voortgang wilt wissen?")) {
-    Object.assign(state, fresh()); save(); setTheme("default"); renderTop(); newRound();
+  if (confirm("Weet je zeker dat je al je punten, stickers en lastige onderwerpen wilt wissen?")) {
+    Object.assign(state, fresh()); save(); setTheme("default"); renderTop(); showHome();
   }
 };
 $("coll").onclick = () => openCollection("st");
 setTheme(state.theme || "default"); applyPhoto();
-renderTop(); newRound();
+$("home").onclick = showHome;
+renderTop(); showHome();
 checkUnlocks(); // voor wie al punten had van de vorige testversie
 </script>
 </body>
