@@ -308,7 +308,7 @@
 
   <main class="card" id="card" aria-live="polite"></main>
 
-  <p class="note">Oefenstof voor je SE in toetsweek 1: H20 t/m H22 en H3 t/m H7. Je kunt dit, Evi! 💪</p>
+  <p class="note">Oefenstof voor je SE op 14 januari: H20 t/m H22 en H3 t/m H7. Je kunt dit, Evi! 💪</p>
 
   <footer>
     <span id="stats"></span>
@@ -347,7 +347,7 @@ const num = s => {
   return parseFloat(t);
 };
 
-/* ---------- Lesstof: SE toetsweek 1 (H20–H22 en H3–H7) ----------
+/* ---------- Lesstof: SE op 14 januari 2027, toetsweek 2 (H20–H22 en H3–H7) ----------
    Eigen vragen, gebaseerd op de leerdoelen uit de studiewijzer. Getallen zijn willekeurig, dus elke vraag is steeds anders. */
 const CHAPTERS = [
   { id: "H20", name: "Kostensoorten" },
@@ -359,7 +359,7 @@ const CHAPTERS = [
   { id: "H6", name: "Woning" },
   { id: "H7", name: "Familie" }
 ];
-const SE_DATE = new Date(2027, 0, 4);
+const SE_DATE = new Date(2027, 0, 14);
 const r2 = x => Math.round(x * 100) / 100;
 const f4 = x => x.toLocaleString("nl-NL", { maximumFractionDigits: 4 });
 const PRODUCTS = ["koptelefoons", "sporttassen", "fietslampen", "rugzakken", "telefoonhoesjes", "lightsticks", "bordspellen"];
@@ -963,8 +963,8 @@ function blankOf(card) {
   return parts.join("");
 }
 
-/* ---------- SE-modus: tijdens vragen niet spieken (vanzelf aan van 2 t/m 8 januari) ---------- */
-const SE_MODE_FROM = new Date(2027, 0, 2), SE_MODE_TO = new Date(2027, 0, 9);
+/* ---------- SE-modus: tijdens vragen niet spieken (vanzelf aan van 12 t/m 14 januari) ---------- */
+const SE_MODE_FROM = new Date(2027, 0, 12), SE_MODE_TO = new Date(2027, 0, 15);
 const seAuto = () => { const n = new Date(); return n >= SE_MODE_FROM && n < SE_MODE_TO; };
 const isSE = () => seAuto() || !!state.seMode;
 
@@ -1078,7 +1078,7 @@ function showHome() {
   const hardN = BANK.filter(isHard).length;
   c.innerHTML = `
     <div class="home-head"><h2>Wat ga je oefenen?</h2>${days > 0 ? `<span class="count">📅 Nog ${days} ${days === 1 ? "dag" : "dagen"} tot je SE</span>` : ""}</div>
-    <p class="sub">SE toetsweek 1: H20 t/m H22 en H3 t/m H7</p>
+    <p class="sub">SE op donderdag 14 januari: H20 t/m H22 en H3 t/m H7</p>
     <button class="btn full big" data-mode="mix">🎲 Alles door elkaar</button>
     <button class="btn full big hard-mode" data-mode="hard" ${hardN ? "" : "disabled"}>😵 Mijn lastige onderwerpen${hardN ? ` (${hardN})` : ""}</button>
     ${hardN ? "" : `<p class="help">Vind je iets moeilijk? Tik tijdens het oefenen op <b>😵 Lastig</b>. Dat onderwerp komt dan vaker terug en verschijnt hier.</p>`}
@@ -1092,7 +1092,7 @@ function showHome() {
         <small>${p.answered ? `${p.ok} van ${p.answered} in één keer goed` : "Nog niet geoefend"}</small></button>`;
     }).join("")}</div>
     <label class="se-toggle ${isSE() ? "on" : ""}"><input type="checkbox" id="seMode" ${isSE() ? "checked" : ""} ${seAuto() ? "disabled" : ""}>
-      <span><b>🎓 SE-modus</b><small>${seAuto() ? "Staat aan tot na je SE: tijdens vragen kun je niet spieken, net als bij de echte toets." : "Tijdens vragen niet spieken, net als bij de echte toets. Gaat vanzelf aan op 2 januari."}</small></span></label>
+      <span><b>🎓 SE-modus</b><small>${seAuto() ? "Staat aan tot na je SE: tijdens vragen kun je niet spieken, net als bij de echte toets." : "Tijdens vragen niet spieken, net als bij de echte toets. Gaat vanzelf aan op 12 januari."}</small></span></label>
     <button class="link center" id="overview">📊 Bekijk mijn overzicht</button>`;
   $("cardsBtn").onclick = () => openCards(mode && chapterOf(mode) ? mode : "H20");
   $("seMode").onchange = e => { state.seMode = e.target.checked; save(); toast(state.seMode ? "🎓 SE-modus aan: geen spieken" : "SE-modus uit"); showHome(); };
