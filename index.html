@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#1f5f45">
+<script>
+  /* Licht/donker vóór het tekenen zetten, zodat het scherm niet even flitst. */
+  (function () { var m = "auto"; try { m = (JSON.parse(localStorage.getItem("be-game-v1")) || {}).mode || "auto"; } catch (e) {}
+    var d = m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.mode = d ? "dark" : "light"; })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Bedrijfseconomie oefenen</title>
@@ -25,21 +31,18 @@
   :root[data-theme="district"] { --brand: #2a2522; --brand-2: #c2571a; --gold: #f2a541; }
   :root[data-theme="hades"]    { --brand: #3b2416; --brand-2: #9a5b2e; --gold: #e0a84f; }
   :root[data-theme="atelier"]  { --brand: #1d2b53; --brand-2: #3b5bdb; --gold: #8fc9ff; }
-  @media (prefers-color-scheme: light) {
-    :root[data-theme="teyvat"]   { --bg: #eef1f8; --soft: #e2e8f6; }
-    :root[data-theme="stay"]     { --bg: #f6efef; --soft: #f8e1e5; }
-    :root[data-theme="miku"]     { --bg: #ebf9f8; --soft: #d9f4f1; }
-    :root[data-theme="hogwarts"] { --bg: #f6f1e8; --soft: #f2e4d0; }
-    :root[data-theme="district"] { --bg: #f3f0ec; --soft: #f1e2d3; }
-    :root[data-theme="hades"]    { --bg: #f5efe7; --soft: #efe1cf; }
-    :root[data-theme="atelier"]  { --bg: #eff2fb; --soft: #e1e8f8; }
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #101714; --card: #18221e; --ink: #e8efeb; --muted: #9aaba3; --line: #2a3832;
-      --soft: #1e3329; --ok-soft: #173326; --warn-soft: #3a2b10; --bad-soft: #3a1c19;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
-    }
+  :root:not([data-mode="dark"])[data-theme="teyvat"]   { --bg: #eef1f8; --soft: #e2e8f6; }
+  :root:not([data-mode="dark"])[data-theme="stay"]     { --bg: #f6efef; --soft: #f8e1e5; }
+  :root:not([data-mode="dark"])[data-theme="miku"]     { --bg: #ebf9f8; --soft: #d9f4f1; }
+  :root:not([data-mode="dark"])[data-theme="hogwarts"] { --bg: #f6f1e8; --soft: #f2e4d0; }
+  :root:not([data-mode="dark"])[data-theme="district"] { --bg: #f3f0ec; --soft: #f1e2d3; }
+  :root:not([data-mode="dark"])[data-theme="hades"]    { --bg: #f5efe7; --soft: #efe1cf; }
+  :root:not([data-mode="dark"])[data-theme="atelier"]  { --bg: #eff2fb; --soft: #e1e8f8; }
+  :root[data-mode="dark"] {
+    --bg: #101714; --card: #18221e; --ink: #e8efeb; --muted: #9aaba3; --line: #2a3832;
+    --soft: #1e3329; --ok-soft: #173326; --warn-soft: #3a2b10; --bad-soft: #3a1c19;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
@@ -120,6 +123,7 @@
 
   .note { margin-top: 14px; font-size: .88rem; color: var(--muted); text-align: center; }
   footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .88rem; margin-top: 18px; gap: 12px; flex-wrap: wrap; }
+  .foot-btns { display: flex; gap: 18px; flex-wrap: wrap; }
   .link { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 8px 0; min-height: 44px; }
 
   .toast { position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translate(-50%, calc(-100% - 80px)); visibility: hidden; opacity: 0; background: var(--ink); color: var(--card); padding: 10px 18px; border-radius: 999px; font-weight: 700; box-shadow: var(--shadow); transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s, visibility 0s .4s; z-index: 30; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
@@ -312,7 +316,7 @@
 
   <footer>
     <span id="stats"></span>
-    <button class="link" id="reset">Voortgang wissen</button>
+    <span class="foot-btns"><button class="link" id="mode"></button><button class="link" id="reset">Voortgang wissen</button></span>
   </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -1566,6 +1570,16 @@ $("reset").onclick = () => {
   }
 };
 $("coll").onclick = () => openCollection("st");
+const MODES = { auto: "🌓 Automatisch", light: "☀️ Licht", dark: "🌙 Donker" };
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+function applyMode() {
+  const m = state.mode || "auto";
+  document.documentElement.dataset.mode = m === "dark" || (m === "auto" && darkMQ.matches) ? "dark" : "light";
+  $("mode").textContent = MODES[m];
+}
+$("mode").onclick = () => { const order = ["auto", "light", "dark"]; state.mode = order[(order.indexOf(state.mode || "auto") + 1) % 3]; save(); applyMode(); };
+darkMQ.addEventListener("change", applyMode);
+applyMode();
 setTheme(state.theme || "default"); applyPhoto();
 $("home").onclick = showHome;
 renderTop(); showHome();
