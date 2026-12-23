@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bedrijfseconomie oefenen</title>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#1f2328; --muted:#6b7280; --accent:#2f6f4f; --accent-2:#e7f1ec; --bad:#b42318; --bad-2:#fdecea; --line:#e5e3dc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:620px; margin:0 auto; padding:24px 16px 48px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:8px; }
+  h1 { font-size:1.5rem; margin:0; }
+  .score { font-weight:600; color:var(--accent); white-space:nowrap; }
+  .note { background:#fff8e1; border:1px solid #f1dfa6; border-radius:10px; padding:10px 14px; font-size:.95rem; margin:12px 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+  .label { font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+  .q { font-size:1.1rem; margin:0 0 14px; }
+  .opts { display:grid; gap:8px; }
+  button { font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:#fff; padding:10px 14px; text-align:left; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); text-align:center; }
+  button:disabled, input:disabled { cursor:default; opacity:.6; }
+  button.link { border:none; background:none; color:var(--muted); text-decoration:underline; padding:0; }
+  .row { display:flex; gap:8px; }
+  input { font:inherit; flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:10px; min-width:0; }
+  .fb { margin-top:12px; padding:10px 14px; border-radius:10px; display:none; }
+  .fb.ok { display:block; background:var(--accent-2); color:var(--accent); }
+  .fb.no { display:block; background:var(--bad-2); color:var(--bad); }
+  .next { margin-top:12px; display:none; }
+  footer { display:flex; justify-content:space-between; color:var(--muted); font-size:.85rem; margin-top:24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Hoi Evi! 👋</h1>
+    <div class="score" id="score">0 punten</div>
+  </header>
+  <div class="note"><strong>Testversie.</strong> Hier komt binnenkort je oefengame voor bedrijfseconomie. Deze twee vragen zijn alleen om te testen of alles werkt.</div>
+
+  <section class="card" id="card"></section>
+
+  <footer>
+    <span id="stats"></span>
+    <button class="link" id="reset">Voortgang wissen</button>
+  </footer>
+</main>
+
+<script>
+const KEY = "be-game-v1";
+const state = load();
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || { points: 0, answered: 0, correct: 0 }; }
+  catch { return { points: 0, answered: 0, correct: 0 }; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+function render() {
+  document.getElementById("score").textContent = state.points + " punten";
+  document.getElementById("stats").textContent = state.answered
+    ? `${state.correct} van ${state.answered} goed`
+    : "Nog geen vragen beantwoord";
+}
+const rnd = (a, b, step = 1) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
+const fmt = n => "€ " + n.toLocaleString("nl-NL");
+const num = s => {
+  let t = String(s).replace(/\s|€/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");   // 1.250,5 of 1,5
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ""); // 97.500
+  return parseFloat(t);                                                // 1.5
+};
+
+// Twee testvragen: een begrip en een berekening met steeds nieuwe getallen.
+const makers = [
+  () => ({
+    label: "Begrip",
+    q: "Hoe heet het vermogen van een onderneming om op korte termijn aan haar betalingsverplichtingen te voldoen?",
+    options: ["Solvabiliteit", "Liquiditeit", "Rentabiliteit"],
+    answer: "Liquiditeit",
+    hint: "Denk aan ‘liquide middelen’: geld dat je direct kunt gebruiken.",
+    explain: "Liquiditeit gaat over de korte termijn. Solvabiliteit gaat over alle schulden, ook op lange termijn."
+  }),
+  () => {
+    const ks = rnd(20000, 80000, 5000);
+    const ratio = [1.2, 1.5, 1.6, 2, 2.4][rnd(0, 4)];
+    const va = Math.round(ks * ratio);
+    return {
+      label: "Berekening",
+      q: `Een onderneming heeft ${fmt(va)} aan vlottende activa en ${fmt(ks)} aan kortlopende schulden. Bereken de current ratio.`,
+      input: true,
+      answer: ratio,
+      hint: "Current ratio = vlottende activa ÷ kortlopende schulden.",
+      explain: `${fmt(va)} ÷ ${fmt(ks)} = ${ratio.toLocaleString("nl-NL")}`
+    };
+  }
+];
+
+let turn = 0, tries = 0, current;
+
+function show() {
+  current = makers[turn % makers.length]();
+  tries = 0;
+  const c = document.getElementById("card");
+  c.innerHTML = `<div class="label">${current.label}</div><p class="q">${current.q}</p>` +
+    (current.input
+      ? `<form class="row" id="f"><input id="in" inputmode="decimal" autocomplete="off" placeholder="Jouw antwoord"><button class="primary">Controleer</button></form>`
+      : `<div class="opts">${current.options.map(o => `<button data-o="${o}">${o}</button>`).join("")}</div>`) +
+    `<div class="fb" id="fb"></div><button class="primary next" id="next">Volgende vraag →</button>`;
+  if (current.input) {
+    c.querySelector("#f").onsubmit = e => { e.preventDefault(); check(Math.abs(num(c.querySelector("#in").value) - current.answer) < 0.01); };
+  } else {
+    c.querySelectorAll("[data-o]").forEach(b => b.onclick = () => check(b.dataset.o === current.answer));
+  }
+  c.querySelector("#next").onclick = () => { turn++; show(); };
+}
+
+function lock() {
+  document.querySelectorAll("#card [data-o], #card form button, #card input").forEach(el => el.disabled = true);
+}
+
+function check(ok) {
+  const fb = document.getElementById("fb");
+  if (document.getElementById("next").style.display === "block") return;
+  if (ok) {
+    const pts = tries === 0 ? 10 : 5;
+    state.points += pts; state.answered++; state.correct += tries === 0 ? 1 : 0;
+    fb.className = "fb ok";
+    fb.innerHTML = `Goed zo! +${pts} punten. ${current.explain}`;
+    document.getElementById("next").style.display = "block";
+    lock(); save();
+  } else if (tries === 0) {
+    tries++;
+    fb.className = "fb no";
+    fb.innerHTML = `Nog niet. Hint: ${current.hint}`;
+  } else {
+    state.answered++;
+    fb.className = "fb no";
+    fb.innerHTML = `Het juiste antwoord is <strong>${current.input ? current.answer.toLocaleString("nl-NL") : current.answer}</strong>. ${current.explain}`;
+    document.getElementById("next").style.display = "block";
+    lock(); save();
+  }
+}
+
+document.getElementById("reset").onclick = () => {
+  if (confirm("Weet je zeker dat je je voortgang wilt wissen?")) {
+    state.points = state.answered = state.correct = 0; save();
+  }
+};
+
+render(); show();
+</script>
+</body>
+</html>
