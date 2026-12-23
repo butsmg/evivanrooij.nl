@@ -123,7 +123,9 @@
 
   .note { margin-top: 14px; font-size: .88rem; color: var(--muted); text-align: center; }
   footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .88rem; margin-top: 18px; gap: 12px; flex-wrap: wrap; }
-  .foot-btns { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot-btns { display: flex; gap: 18px; flex: none; margin-left: auto; }
+  .foot-btns .link { white-space: nowrap; }
+  #mode { min-width: 6.5em; text-align: left; }
   .link { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 8px 0; min-height: 44px; }
 
   .toast { position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translate(-50%, calc(-100% - 80px)); visibility: hidden; opacity: 0; background: var(--ink); color: var(--card); padding: 10px 18px; border-radius: 999px; font-weight: 700; box-shadow: var(--shadow); transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s, visibility 0s .4s; z-index: 30; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
@@ -1570,7 +1572,7 @@ $("reset").onclick = () => {
   }
 };
 $("coll").onclick = () => openCollection("st");
-const MODES = { auto: "🌓 Automatisch", light: "☀️ Licht", dark: "🌙 Donker" };
+const MODES = { auto: "🌓 Auto", light: "☀️ Licht", dark: "🌙 Donker" };
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 function applyMode() {
   const m = state.mode || "auto";
