@@ -701,30 +701,53 @@ T("H5", "enkelvoudig", "Enkelvoudige interest", () => {
     `Per jaar: ${i}% × ${euro(K)} = ${euro(K * i / 100)}. In ${n} jaar: ${n} × ${euro(K * i / 100)} = ${euro(ans)}.`);
 });
 T("H5", "eindwaarde", "Eindwaarde (samengestelde interest)", () => {
-  const kw = Math.random() < .35, K = rnd(2, 40) * 500, i = kw ? pick([0.5, 0.75, 1, 1.25]) : pick([1.5, 2, 2.5, 3, 3.5, 4]), n = kw ? rnd(4, 12) : rnd(3, 12);
-  const per = kw ? "kwartaal" : "jaar", ans = r2(K * (1 + i / 100) ** n);
-  return calc(`Je zet ${euro(K)} op een spaarrekening met ${nl(i)}% samengestelde interest per ${per}.<br>Bereken het saldo na ${n} ${kw ? "kwartalen" : "jaar"}.`,
-    ans, 2, "€", `Eindwaarde = bedrag × (1 + i)ⁿ, dus ${euro(K)} × ${f4(1 + i / 100)}^${n}.`,
-    `${euro(K)} × ${f4(1 + i / 100)}^${n} = ${euro(ans, 2)}.`);
+  const PER = [["jaar", "jaar", 1], ["halfjaar", "halve jaren", 2], ["kwartaal", "kwartalen", 4]];
+  if (Math.random() < .35) {
+    const K = rnd(4, 40) * 500, i1 = pick([2, 2.5, 3, 3.5]), n1 = rnd(2, 6), n2 = rnd(2, 6), mid = r2(K * (1 + i1 / 100) ** n1);
+    if (Math.random() < .5) { const i2 = r2(i1 + pick([-0.5, -0.3, 0.2, 0.4, 0.5])), ans = r2(mid * (1 + i2 / 100) ** n2);
+      return calc(`Je zet ${euro(K)} op een spaarrekening tegen ${nl(i1)}% samengestelde interest per jaar. Na ${n1} jaar verandert de interest in ${nl(i2)}% per jaar. Het geld staat daarna nog ${n2} jaar uit.<br>Bereken de eindwaarde.`,
+        ans, 2, "€", `Bereken eerst E${n1} = ${euro(K)} × ${f4(1 + i1 / 100)}^${n1}. Laat dat bedrag daarna nog ${n2} jaar groeien tegen ${nl(i2)}%.`,
+        `E${n1} = ${euro(K)} × ${f4(1 + i1 / 100)}^${n1} = ${euro(mid, 2)}. Daarna: ${euro(mid, 2)} × ${f4(1 + i2 / 100)}^${n2} = ${euro(ans, 2)}.<br>Of in één keer: ${euro(K)} × ${f4(1 + i1 / 100)}^${n1} × ${f4(1 + i2 / 100)}^${n2}.`); }
+    const W = Math.min(rnd(1, 6) * 500, Math.floor(mid / 1000) * 500), rest = r2(mid - W), ans = r2(rest * (1 + i1 / 100) ** n2);
+    return calc(`Je zet ${euro(K)} op een spaarrekening tegen ${nl(i1)}% samengestelde interest per jaar. Na ${n1} jaar neem je ${euro(W)} op. De rest staat nog ${n2} jaar uit.<br>Bereken de eindwaarde.`,
+      ans, 2, "€", `Bereken eerst E${n1}. Trek de opname eraf en laat de rest nog ${n2} jaar groeien.`,
+      `E${n1} = ${euro(K)} × ${f4(1 + i1 / 100)}^${n1} = ${euro(mid, 2)}. Na de opname: ${euro(mid, 2)} − ${euro(W)} = ${euro(rest, 2)}. E${n2} = ${euro(rest, 2)} × ${f4(1 + i1 / 100)}^${n2} = ${euro(ans, 2)}.`);
+  }
+  const [per, pers] = pick(PER), K = rnd(2, 40) * 500;
+  const i = per === "jaar" ? pick([1.5, 2, 2.5, 3, 3.5, 4]) : per === "halfjaar" ? pick([1, 1.25, 1.5, 1.75, 2]) : pick([0.5, 0.75, 0.8, 1, 1.25]);
+  const n = rnd(3, 12), ans = r2(K * (1 + i / 100) ** n);
+  return calc(`Je zet ${euro(K)} op een spaarrekening met ${nl(i)}% samengestelde interest per ${per}.<br>Bereken de eindwaarde na ${n} ${pers}.`,
+    ans, 2, "€", `Eₙ = K × (1 + i)ⁿ, dus ${euro(K)} × ${f4(1 + i / 100)}^${n}. Let op: i en n in dezelfde periode.`,
+    `E${n} = ${euro(K)} × ${f4(1 + i / 100)}^${n} = ${euro(ans, 2)}.`);
 });
 T("H5", "contant", "Contante waarde", () => {
-  const E = rnd(5, 50) * 1000, i = pick([2, 2.5, 3, 4, 5]), n = rnd(3, 10), ans = r2(E / (1 + i / 100) ** n);
-  return calc(`Je wilt over ${n} jaar ${euro(E)} hebben. De bank geeft ${nl(i)}% samengestelde interest per jaar.<br>Hoeveel moet je nu in één keer storten?`,
-    ans, 2, "€", `Contante waarde = eindbedrag ÷ (1 + i)ⁿ.`, `${euro(E)} ÷ ${f4(1 + i / 100)}^${n} = ${euro(ans, 2)}.`);
+  const E = rnd(5, 50) * 1000, hj = Math.random() < .3, i = hj ? pick([1, 1.25, 1.5, 1.75]) : pick([2, 2.5, 3, 4, 5]), y = rnd(3, 10), n = hj ? 2 * y : y, ans = r2(E * (1 + i / 100) ** -n);
+  return calc(`Je wilt over ${y} jaar ${euro(E)} hebben. De bank geeft ${nl(i)}% samengestelde interest per ${hj ? "halfjaar" : "jaar"}.<br>Hoeveel moet je nu in één keer storten? (contante waarde)`,
+    ans, 2, "€", `Cₙ = E × (1 + i)⁻ⁿ${hj ? `. Reken in halve jaren: n = ${n}.` : "."}`, `C${n} = ${euro(E)} × ${f4(1 + i / 100)}^−${n} = ${euro(ans, 2)}.`);
 });
-T("H5", "omrekenen", "Percentage omrekenen naar een andere periode", () => {
-  if (Math.random() < .5) { const m = pick([0.4, 0.5, 0.6, 0.75, 1]), ans = r2(((1 + m / 100) ** 12 - 1) * 100);
-    return calc(`Een lening kost ${nl(m)}% samengestelde interest per maand.<br>Met welk percentage per jaar komt dat overeen (2 decimalen)?`,
-      ans, 2, "%", `Reken ${f4(1 + m / 100)}^12 uit. Wat boven de 1 uitkomt, is het jaarpercentage.`, `${f4(1 + m / 100)}^12 = ${f4((1 + m / 100) ** 12)}, dus ${nl(ans)}% per jaar.`); }
-  const y = pick([3, 4, 5, 6, 8, 10]), ans = r2(((1 + y / 100) ** (1 / 12) - 1) * 100);
-  return calc(`Een spaarrekening geeft ${y}% samengestelde interest per jaar.<br>Met welk percentage per maand komt dat overeen (2 decimalen)?`,
-    ans, 2, "%", `Reken ${f4(1 + y / 100)}^(1/12) uit. Wat boven de 1 uitkomt, is het maandpercentage.`, `${f4(1 + y / 100)}^(1/12) = ${f4((1 + y / 100) ** (1 / 12))}, dus ${nl(ans)}% per maand.`);
+T("H5", "omrekenen", "Gelijkwaardig interestpercentage (andere periode)", () => {
+  const P = [["maand", 12], ["kwartaal", 4], ["halfjaar", 2], ["jaar", 1]];
+  let from, to; do { from = pick(P); to = pick(P); } while (from === to);
+  const ip = { maand: [0.2, 0.3, 0.4, 0.5, 0.6, 0.75], kwartaal: [0.5, 0.8, 1, 1.25, 1.5], halfjaar: [1, 1.5, 1.75, 2, 2.5], jaar: [2, 3, 3.6, 4, 5, 6, 8] }[from[0]];
+  const i = pick(ip), e = from[1] / to[1], fac = (1 + i / 100) ** e, ans = r2((fac - 1) * 100);
+  const es = Number.isInteger(e) ? `${e}` : Number.isInteger(Math.round(1e6 / e) / 1e6) ? `(1/${Math.round(1 / e)})` : `(${from[1]}/${to[1]})`;
+  return calc(`Een bank rekent ${nl(i)}% samengestelde interest per ${from[0]}.<br>Bereken het gelijkwaardige interestpercentage per ${to[0]} (2 decimalen).`,
+    ans, 2, "%", `Bij samengestelde interest is ${f4(1 + i / 100)} per ${from[0]} gelijkwaardig aan ${f4(1 + i / 100)}^${es} per ${to[0]}.`,
+    `${f4(1 + i / 100)}^${es} = ${f4(fac)}. Het gevraagde interestpercentage is ${nl(ans)}%.`);
 });
 T("H5", "schuldrest", "Schuldrest en interest na aflossing", () => {
   const n = pick([5, 8, 10, 20]), a = rnd(1, 20) * 1000, L = a * n, k = rnd(1, n - 1), rest = L - k * a, i = pick([4, 5, 6, 7.5]);
   if (Math.random() < .5) return calc(`Je leent ${euro(L)} en lost dat in ${n} jaar af met gelijke bedragen per jaar (lineair).<br>Wat is de schuldrest na ${k} jaar?`,
     rest, 0, "€", "Aflossing per jaar = lening ÷ aantal jaren. Schuldrest = lening − wat je al hebt afgelost.",
     `Aflossing: ${euro(L)} ÷ ${n} = ${euro(a)} per jaar. Na ${k} jaar: ${euro(L)} − ${k} × ${euro(a)} = ${euro(rest)}.`);
+  if (Math.random() < .5) {
+    const kw = Math.random() < .4, perJ = kw ? 4 : 12, nt = kw ? pick([8, 12, 16, 20]) : pick([24, 36, 48, 60]), at = kw ? rnd(4, 20) * 250 : rnd(2, 30) * 25, Lt = at * nt;
+    const kt = rnd(1, nt - 1), rt = Lt - kt * at, jp = pick([6, 7.2, 8, 9, 9.6, 12]), it = r2(rt * jp / 100 / perJ), t = r2(it + at);
+    const pr = kw ? "kwartaal" : "maand", prs = kw ? "kwartalen" : "maanden", elk = kw ? "elk" : "elke", hv = kw ? "het volgende" : "de volgende", jd = String(jp / 100).replace(".", ",");
+    return calc(`${kw ? "Je sluit een lening af van" : "Je koopt op afbetaling en leent"} ${euro(Lt)}. Je lost dat af in ${nt} ${prs}, ${elk} ${pr} hetzelfde bedrag. De interest is ${nl(jp)}% per jaar en wordt ${elk} ${pr} berekend over de schuldrest.<br>Er zijn al ${kt} aflossingen betaald. Hoeveel betaal je ${hv} ${pr} in totaal (interest + aflossing)?`,
+      t, 2, "€", `Aflossing per ${pr} = ${euro(Lt)} ÷ ${nt}. Schuldrest = lening − ${kt} × aflossing. Interest = schuldrest × (${nl(jp)}% ÷ ${perJ}).`,
+      `Aflossing: ${euro(Lt)} ÷ ${nt} = ${euro(at)}. Schuldrest: ${euro(Lt)} − ${kt} × ${euro(at)} = ${euro(rt)}.<br>Interest: ${euro(rt)} × (${jd}/${perJ}) = ${euro(it, 2)}. Aflossing ${euro(at)}. Samen ${euro(t, 2)}.`);
+  }
   const ans = r2(rest * i / 100);
   return calc(`Je leent ${euro(L)} tegen ${nl(i)}% interest per jaar en lost lineair af in ${n} jaar. De interest betaal je aan het eind van elk jaar over de schuld aan het begin van dat jaar.<br>Hoeveel interest betaal je in jaar ${k + 1}?`,
     ans, 2, "€", `Bereken eerst de schuldrest na ${k} jaar. Daarover betaal je in jaar ${k + 1} de interest.`,
@@ -736,9 +759,11 @@ M("H5", "begrip", "Enkelvoudig of samengesteld", [
   ["Je leent geld. Wat is voor jou gunstiger: 0,5% samengestelde interest per maand of 6% per jaar?", "6% per jaar", ["0,5% per maand", "Allebei precies even duur"],
     "Reken 1,005^12 uit.", "1,005^12 = 1,0617. Dus 0,5% per maand is 6,17% per jaar. Als lener betaal je liever 6%."],
   ["Wat bereken je met de <b>contante waarde</b>?", "Hoeveel een bedrag in de toekomst nu waard is", ["Hoeveel je spaargeld later waard is", "Hoeveel contant geld je in huis hebt", "Hoeveel rente je per maand krijgt"],
-    "Contant = nu.", "De contante waarde is het bedrag dat je nu moet sparen om later een bepaald bedrag te hebben: E ÷ (1 + i)ⁿ."],
+    "Contant = nu.", "De contante waarde is het bedrag dat je nu moet sparen om later een bepaald bedrag te hebben: Cₙ = E × (1 + i)⁻ⁿ."],
+  ["Wat is gelijkwaardig aan 2,4% <b>enkelvoudige</b> interest per jaar?", "0,2% enkelvoudige interest per maand", ["0,2% samengestelde interest per maand", "2,4% samengestelde interest per jaar", "0,24% enkelvoudige interest per maand"],
+    "Bij enkelvoudige interest mag je gewoon delen.", "Bij enkelvoudige interest is er geen interest over interest. Dan is 2,4% per jaar hetzelfde als 2,4% ÷ 12 = 0,2% per maand. Bij samengestelde interest werkt dat niet."],
   ["Wat bereken je met de <b>eindwaarde</b>?", "Hoeveel een bedrag van nu later waard is, inclusief interest", ["Hoeveel je nu moet storten", "Hoeveel je per maand aflost", "Wat het laatste aflossingsbedrag is"],
-    "Eind = later.", "De eindwaarde is wat je spaargeld na een aantal perioden waard is: K × (1 + i)ⁿ."]
+    "Eind = later.", "De eindwaarde is wat je spaargeld na een aantal perioden waard is: Eₙ = K × (1 + i)ⁿ."]
 ]);
 
 /* ===== H6 Woning ===== */
@@ -933,12 +958,14 @@ C("H4", "sparen", "Niet-vrij opneembaar sparen", "hogere rente, maar je kunt er 
 C("H4", "sparen", "Depositogarantiestelsel", "spaargeld veilig tot € 100.000 per persoon per bank", "spaargeld veilig tot € … per persoon per bank");
 
 C("H5", "enkelvoudig", "Enkelvoudige interest", "kapitaal × percentage × aantal jaren");
-C("H5", "eindwaarde", "Eindwaarde", "K × (1 + i)ⁿ", "K × (… + i)^…");
-C("H5", "contant", "Contante waarde", "E ÷ (1 + i)ⁿ", "E … (1 + i)ⁿ");
-C("H5", "omrekenen", "Maandpercentage → jaarpercentage", "(1 + i per maand)^12 − 1", "(1 + i per maand)^… − 1");
-C("H5", "omrekenen", "Jaarpercentage → maandpercentage", "(1 + i per jaar)^(1/12) − 1", "(1 + i per jaar)^… − 1");
+C("H5", "eindwaarde", "Eindwaarde", "Eₙ = K × (1 + i)ⁿ · i en n in dezelfde periode", "Eₙ = K × (… + i)^… · i en n in dezelfde …");
+C("H5", "contant", "Contante waarde", "Cₙ = E × (1 + i)⁻ⁿ", "Cₙ = E × (1 + i)^…");
+C("H5", "omrekenen", "Gelijkwaardig percentage (kleiner → groter)", "bijv. maand → jaar: (1 + i)^12 − 1 · halfjaar → jaar: (1 + i)^2 − 1", "bijv. maand → jaar: (1 + i)^… − 1 · halfjaar → jaar: (1 + i)^… − 1");
+C("H5", "omrekenen", "Gelijkwaardig percentage (groter → kleiner)", "bijv. jaar → kwartaal: (1 + i)^(1/4) − 1 · jaar → maand: (1 + i)^(1/12) − 1", "bijv. jaar → kwartaal: (1 + i)^… − 1 · jaar → maand: (1 + i)^… − 1");
+C("H5", "begrip", "Enkelvoudig: andere periode", "gewoon delen: 2,4% per jaar = 0,2% per maand", "gewoon …: 2,4% per jaar = …% per maand");
 C("H5", "schuldrest", "Schuldrest bij lineair aflossen", "lening − aantal jaren × aflossing per jaar");
 C("H5", "schuldrest", "Interest na aflossing", "percentage × schuldrest aan het begin van het jaar", "percentage × …");
+C("H5", "schuldrest", "Termijn per maand (koop op afbetaling)", "schuldrest × (jaarpercentage ÷ 12) + aflossing", "schuldrest × (… ÷ 12) + …");
 C("H5", "begrip", "Samengestelde interest", "ook interest over de interest", "ook interest over …");
 
 C("H6", "lineair", "Lineaire hypotheek: aflossing", "lening ÷ looptijd (elk jaar gelijk)", "… ÷ … (elk jaar gelijk)");
