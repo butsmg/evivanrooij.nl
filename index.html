@@ -222,6 +222,39 @@
   .btn.small { min-height: 40px; padding: 6px 12px; font-size: .85rem; flex: none; }
   .btn.ghost.full { margin-top: 10px; }
 
+
+  /* Spiekbriefjes */
+  .qbtns { display: inline-flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+  .peekbtn.on { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+  .chtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .chtabs button { flex: none; border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-weight: 700; min-height: 40px; }
+  .chtabs button.on { border-color: var(--brand-2); background: var(--soft); color: var(--brand); }
+  .cards-title { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+  .cards-title span { color: var(--ok); font-weight: 700; font-size: .9rem; }
+  .cards { display: grid; gap: 8px; }
+  .fc { display: block; width: 100%; text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px 14px; }
+  .fc b { display: block; margin-bottom: 2px; }
+  .fc span { display: block; }
+  .fc .q-mark { color: var(--brand-2); font-weight: 700; }
+  .fc .q-mark small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .fc.open { border-color: var(--brand-2); background: var(--soft); animation: pop .3s ease; }
+  .fc.gaps { border-style: dashed; }
+  .fc.known { border-color: var(--ok); background: var(--ok-soft); }
+  .fc.known span { color: var(--ok); font-weight: 700; }
+  .fc .link.small { padding-left: 0; }
+  @media (max-width: 599px) {
+    .qhead { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .qhead .tag { align-self: flex-start; }
+    .qbtns { justify-content: flex-end; }
+    .hardbtn { margin-top: 0; }
+  }
+  .link.small { white-space: nowrap; }
+  .se-toggle { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--soft); cursor: pointer; }
+  .se-toggle.on { background: var(--warn-soft); }
+  .se-toggle input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--brand); }
+  .se-toggle small { display: block; color: var(--muted); font-size: .85rem; }
+  .clean { display: inline-block; background: var(--ok-soft); color: var(--ok) !important; font-weight: 700; padding: 6px 14px; border-radius: 999px; margin-top: 10px !important; }
+
   /* Tablet: iets ruimer, opties naast elkaar */
   @media (min-width: 600px) {
     body { font-size: 18px; }
@@ -290,7 +323,7 @@
 <script>
 /* ---------- Opslag ---------- */
 const KEY = "be-game-v1";
-const fresh = () => ({ points: 0, answered: 0, correct: 0, streak: 0, bestStreak: 0, rounds: 0, perfect: 0, stickers: [], theme: "default", topics: {} });
+const fresh = () => ({ points: 0, answered: 0, correct: 0, streak: 0, bestStreak: 0, rounds: 0, perfect: 0, stickers: [], theme: "default", topics: {}, peeks: 0, cleanRounds: 0, cleanStreak: 0, bestClean: 0, seMode: false });
 const state = Object.assign(fresh(), (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
@@ -824,8 +857,185 @@ M("H7", "scheiden", "Scheiden en alimentatie", [
     "Er is een uitzondering op de hoofdregel voor jonge kinderen.", "Met kinderen onder de 12 jaar duurt de partneralimentatie tot het jongste kind 12 is."]
 ]);
 
+/* ---------- Spiekbriefjes: kaartjes per hoofdstuk, gekoppeld aan de onderwerpen van de vragen ----------
+   Hoe beter Evi een onderwerp kent (vaker in één keer goed zonder spieken), hoe minder het kaartje laat zien. */
+const CARDS = [];
+const C = (ch, topics, front, back, blank) => CARDS.push({ id: ch + "-c" + CARDS.length, ch, topics: [].concat(topics).map(t => ch + "-" + t), front, back, blank });
+
+C("H20", ["afschr", "boekwaarde"], "Afschrijving per jaar", "(aanschafprijs − restwaarde) ÷ levensduur");
+C("H20", "afschr-deel", "Afschrijving in een deel van het jaar", "aantal maanden ÷ 12 × afschrijving per jaar");
+C("H20", "boekwaarde", "Boekwaarde", "aanschafprijs − alle afschrijvingen tot nu toe");
+C("H20", "afschr-gebruik", "Afschrijving per machine-uur", "(aanschafprijs − restwaarde) ÷ totaal aantal uren");
+C("H20", "interest-gem", "Gemiddeld geïnvesteerd vermogen", "(aanschafprijs + restwaarde) ÷ 2");
+C("H20", "interest-mnd", "Interest over een deel van het jaar", "bedrag × percentage × aantal maanden ÷ 12");
+C("H20", "arbeidsuur", "Arbeidsuurtarief", "personeelskosten ÷ productieve uren");
+C("H20", "factuur", "Factuurtarief per uur", "(arbeidsuurtarief + opslag overige kosten) × (1 + winstopslag)", "(arbeidsuurtarief + …) × (1 + …)");
+C("H20", "index", "Indexcijfer", "bedrag nieuw jaar ÷ bedrag basisjaar × 100", "… ÷ bedrag basisjaar × 100");
+C("H20", "begrip", "Personeelskosten", "brutolonen + sociale lasten werkgever + pensioenpremie werkgever");
+C("H20", "begrip", "Afschrijven op grond?", "nee: grond slijt niet", "nee: grond …");
+C("H20", "begrip", "Diensten van derden", "werk dat andere bedrijven voor je doen (schoonmaak, accountant)", "werk dat … voor je doen");
+
+C("H21", "db", "Dekkingsbijdrage per stuk", "verkoopprijs − variabele kosten per stuk");
+C("H21", "be-afzet", "Break-evenafzet", "constante kosten ÷ dekkingsbijdrage per stuk");
+C("H21", "be-omzet", "Break-evenomzet", "break-evenafzet × verkoopprijs");
+C("H21", "winst", "Afzet bij gewenste winst", "(constante kosten + gewenste winst) ÷ dekkingsbijdrage per stuk");
+C("H21", "resultaat", "Resultaat", "afzet × dekkingsbijdrage per stuk − constante kosten");
+C("H21", "var-const", "Variabele kosten", "veranderen mee met de afzet (inkoop, verpakking, provisie)", "veranderen … de afzet");
+C("H21", "var-const", "Constante kosten", "blijven gelijk, hoeveel je ook verkoopt (huur, vast salaris, afschrijving)", "blijven …, hoeveel je ook verkoopt");
+C("H21", "begrip", "Break-evenpunt", "TO = TK: geen winst en geen verlies", "TO = …: geen winst en geen verlies");
+C("H21", "begrip", "In de grafiek begint TK bij…", "de constante kosten (TO begint bij € 0)", "de … (TO begint bij € 0)");
+
+C("H22", "uurtarief", "Uurtarief machine", "(aanschafprijs − restwaarde) ÷ (jaren × uren per jaar) + overige kosten per uur");
+C("H22", "offerte", "Offertebedrag", "uren × kosten per uur × (1 + winstopslag)", "uren × … × (1 + …)");
+C("H22", "verschil", "Verkoopprijsverschil", "(werkelijke prijs − begrote prijs) × werkelijke afzet");
+C("H22", "verschil", "Inkoopprijsverschil", "(begrote inkoopprijs − werkelijke inkoopprijs) × werkelijke afzet");
+C("H22", "verschil", "Afzetverschil", "(werkelijke afzet − begrote afzet) × begrote brutowinst per stuk");
+C("H22", "verschil", "Voordelig of nadelig?", "voordelig: resultaat hoger dan verwacht · nadelig: lager", "voordelig: resultaat … dan verwacht · nadelig: …");
+C("H22", "vpb", "Vennootschapsbelasting (in deze vragen)", "19% over de eerste € 200.000 + 25,8% over de rest", "…% over de eerste € 200.000 + …% over de rest");
+C("H22", "winstverdeling", "Cashdividend", "dividendpercentage × nominaal geplaatst aandelenvermogen");
+C("H22", "winstverdeling", "Toevoeging winstreserve", "winst na belasting − dividend");
+C("H22", "winstverdeling", "Netto dividend", "brutodividend × 85% (15% dividendbelasting)", "brutodividend × …");
+C("H22", "fiscaal", "Belasting over de winst", "bv/nv: vennootschapsbelasting · eenmanszaak: inkomstenbelasting", "bv/nv: … · eenmanszaak: …");
+C("H22", "fiscaal", "Willekeurige afschrijving", "uitstel van belasting, niet minder belasting", "… van belasting, niet minder belasting");
+C("H22", "fiscaal", "Zelfstandigenaftrek", "alleen voor ondernemers in de inkomstenbelasting, niet voor een bv", "alleen voor ondernemers in de …");
+
+C("H3", "premie", "Premie met promille", "(verzekerde som × promille ÷ 1000 + kosten) × 1,21", "(verzekerde som × promille ÷ … + kosten) × …");
+C("H3", "bonusmalus", "Premie met schadevrije korting", "basispremie × (100% − korting) × 1,21", "basispremie × (…) × 1,21");
+C("H3", "eigenrisico", "Uitkering verzekering", "schade − eigen risico");
+C("H3", "krediet", "Doorlopend krediet per maand", "rente = % × openstaand saldo · aflossing = maandbedrag − rente", "rente = % × … · aflossing = … − rente");
+C("H3", "verzekeren", "Schadeverzekering", "vergoedt schade (inboedel, opstal, auto, aansprakelijkheid)", "vergoedt … (inboedel, opstal, auto)");
+C("H3", "verzekeren", "Levensverzekering", "keert uit bij overlijden of als je een bepaalde leeftijd haalt", "keert uit bij … of als je een bepaalde leeftijd haalt");
+C("H3", "verzekeren", "Aansprakelijkheidsverzekering", "betaalt schade die jij bij anderen veroorzaakt", "betaalt schade die jij bij … veroorzaakt");
+C("H3", "lenen", "Doorlopend krediet", "afgeloste bedragen kun je opnieuw opnemen", "afgeloste bedragen kun je …");
+C("H3", "lenen", "Huurkoop of koop op afbetaling", "huurkoop: eigenaar na de laatste termijn · afbetaling: meteen eigenaar", "huurkoop: eigenaar … · afbetaling: …");
+C("H3", "lenen", "Waarom is een hypotheek goedkoper?", "het huis is onderpand, dus minder risico voor de bank", "het huis is …, dus minder risico voor de bank");
+C("H3", "opleiding", "Opleiding als investering", "nu kosten, later meer inkomen (menselijk kapitaal)", "nu …, later … (menselijk kapitaal)");
+
+C("H4", "divrend", "Dividendrendement", "dividend ÷ koers × 100%", "… ÷ koers × 100%");
+C("H4", "koersrend", "Koersrendement", "(nieuwe koers − oude koers) ÷ oude koers × 100%", "(… − oude koers) ÷ … × 100%");
+C("H4", "totaalrend", "Totaal rendement", "(dividend + koerswinst) ÷ aankoopkoers × 100%", "(dividend + …) ÷ … × 100%");
+C("H4", "coupon", "Couponrendement", "couponrente × nominale waarde ÷ aankoopprijs × 100%", "couponrente × … ÷ aankoopprijs × 100%");
+C("H4", "portefeuille", "Gewogen rendement", "deel 1 × rendement 1 + deel 2 × rendement 2", "deel 1 × … + deel 2 × …");
+C("H4", "beleggen", "Marktrente daalt", "koers van bestaande obligaties stijgt", "koers van bestaande obligaties …");
+C("H4", "beleggen", "Obligatiehouder", "schuldeiser: vaste rente over de nominale waarde, wordt afgelost", "…: vaste rente over de nominale waarde, wordt afgelost");
+C("H4", "beleggen", "Aandeelhouder", "mede-eigenaar: dividend + koerswinst", "…: dividend + koerswinst");
+C("H4", "sparen", "Niet-vrij opneembaar sparen", "hogere rente, maar je kunt er niet zomaar bij", "… rente, maar je kunt er niet zomaar bij");
+C("H4", "sparen", "Depositogarantiestelsel", "spaargeld veilig tot € 100.000 per persoon per bank", "spaargeld veilig tot € … per persoon per bank");
+
+C("H5", "enkelvoudig", "Enkelvoudige interest", "kapitaal × percentage × aantal jaren");
+C("H5", "eindwaarde", "Eindwaarde", "K × (1 + i)ⁿ", "K × (… + i)^…");
+C("H5", "contant", "Contante waarde", "E ÷ (1 + i)ⁿ", "E … (1 + i)ⁿ");
+C("H5", "omrekenen", "Maandpercentage → jaarpercentage", "(1 + i per maand)^12 − 1", "(1 + i per maand)^… − 1");
+C("H5", "omrekenen", "Jaarpercentage → maandpercentage", "(1 + i per jaar)^(1/12) − 1", "(1 + i per jaar)^… − 1");
+C("H5", "schuldrest", "Schuldrest bij lineair aflossen", "lening − aantal jaren × aflossing per jaar");
+C("H5", "schuldrest", "Interest na aflossing", "percentage × schuldrest aan het begin van het jaar", "percentage × …");
+C("H5", "begrip", "Samengestelde interest", "ook interest over de interest", "ook interest over …");
+
+C("H6", "lineair", "Lineaire hypotheek: aflossing", "lening ÷ looptijd (elk jaar gelijk)", "… ÷ … (elk jaar gelijk)");
+C("H6", "lineair", "Interest in een jaar", "percentage × schuld aan het begin van dat jaar", "percentage × …");
+C("H6", "lineair", "Bruto hypotheeklasten", "aflossing + interest");
+C("H6", "annuiteit", "Annuïteit", "interest + aflossing, elk jaar even groot · aflossing = annuïteit − interest", "interest + aflossing, elk jaar … · aflossing = … − interest");
+C("H6", "fiscaal", "Eigenwoningforfait", "0,35% × WOZ-waarde", "…% × WOZ-waarde");
+C("H6", "fiscaal", "Belastingvoordeel", "belastingtarief × (hypotheekrente − eigenwoningforfait)");
+C("H6", "kostenkoper", "Overdrachtsbelasting", "2% van de koopsom (bestaande woning)", "…% van de koopsom (bestaande woning)");
+C("H6", "hypotheek", "Hypotheekgever en hypotheeknemer", "gever: de koper die leent · nemer: de bank", "gever: … · nemer: …");
+C("H6", "hypotheek", "Lineair of annuïteit", "lineair: lasten dalen · annuïteit: bruto gelijk, netto stijgend", "lineair: lasten … · annuïteit: bruto …, netto …");
+C("H6", "hypotheek", "Notaris", "akte van levering en hypotheekakte, inschrijving in het kadaster", "akte van levering en …, inschrijving in het …");
+C("H6", "huren", "Onderhoud huurhuis", "groot onderhoud: verhuurder · klein onderhoud: huurder", "groot onderhoud: … · klein onderhoud: …");
+C("H6", "huren", "Huren of kopen", "huren: flexibel · kopen: vermogen opbouwen, maar zelf onderhoud en OZB", "huren: … · kopen: …, maar zelf onderhoud en OZB");
+
+C("H7", "behoefte", "Behoefte partneralimentatie", "60% × netto gezinsinkomen − eigen inkomen", "…% × netto gezinsinkomen − …");
+C("H7", "pensioen", "Pensioenverdeling", "50% van het pensioen dat tijdens het huwelijk is opgebouwd", "…% van het pensioen dat … is opgebouwd");
+C("H7", "kinder", "Kinderalimentatie per ouder", "kosten kinderen × eigen draagkracht ÷ totale draagkracht");
+C("H7", ["duur", "scheiden"], "Duur partneralimentatie", "helft van de huwelijksduur, max. 5 jaar · kinderen onder 12: tot het jongste kind 12 is", "helft van de huwelijksduur, max. … jaar · kinderen onder 12: tot …");
+C("H7", "huwelijk", "Standaard sinds 2018", "beperkte gemeenschap van goederen: erfenis en wat je vóór het huwelijk had blijft privé", "beperkte gemeenschap van goederen: … blijft privé");
+C("H7", "huwelijk", "Huwelijkse voorwaarden", "akte bij de notaris + inschrijving in het huwelijksgoederenregister", "akte bij de … + inschrijving in het …");
+C("H7", "scheiden", "Echtscheiding", "altijd via een advocaat · grond: duurzame ontwrichting", "altijd via een … · grond: …");
+C("H7", "scheiden", "Draagkracht of behoefte", "draagkracht: wat iemand kan betalen · behoefte: wat de ander nodig heeft", "draagkracht: … · behoefte: …");
+
+// Automatisch gat-versie: de tweede helft van de onderdelen wordt '…', tenzij er een eigen versie is.
+function blankOf(card) {
+  if (card.blank) return card.blank;
+  const parts = card.back.split(/(\s[÷×+−=·]\s|\(|\)|:\s)/);
+  const idx = parts.map((p, i) => [p, i]).filter(([p]) => p.trim() && !/^(\s[÷×+−=·]\s|\(|\)|:\s)$/.test(p)).map(([, i]) => i);
+  idx.slice(Math.ceil(idx.length / 2)).forEach(i => parts[i] = "…");
+  if (idx.length === 1) { const w = parts[idx[0]].split(" "); parts[idx[0]] = w.slice(0, Math.ceil(w.length / 2)).join(" ") + " …"; }
+  return parts.join("");
+}
+
+/* ---------- SE-modus: tijdens vragen niet spieken (vanzelf aan van 2 t/m 8 januari) ---------- */
+const SE_MODE_FROM = new Date(2027, 0, 2), SE_MODE_TO = new Date(2027, 0, 9);
+const seAuto = () => { const n = new Date(); return n >= SE_MODE_FROM && n < SE_MODE_TO; };
+const isSE = () => seAuto() || !!state.seMode;
+
+/* ---------- Spiekbriefjes ---------- */
+const cardLevel = c => { const cs = Math.min(...c.topics.map(t => (state.topics[t] && state.topics[t].cs) || 0)); return cs >= 6 ? 2 : cs >= 3 ? 1 : 0; };
+const cardsFor = tid => CARDS.filter(c => c.topics.includes(tid));
+const fullCard = c => `<div class="fc open"><b>${c.front}</b><span>= ${c.back}</span></div>`;
+
+function cardHtml(c) {
+  const lvl = cardLevel(c);
+  if (lvl === 2) return `<div class="fc known"><b>${c.front}</b><span>✓ Deze ken je al!</span><button class="link small" data-reveal="${c.id}">Toch bekijken</button></div>`;
+  if (lvl === 1) return `<div class="fc gaps"><b>${c.front}</b><span>= ${blankOf(c)}</span><button class="link small" data-reveal="${c.id}">Toon alles</button></div>`;
+  return `<button class="fc" data-flip="${c.id}"><b>${c.front}</b><span class="q-mark">= ? <small>tik om te zien</small></span></button>`;
+}
+function openCards(ch = "H20") {
+  const list = CARDS.filter(c => c.ch === ch), known = list.filter(c => cardLevel(c) === 2).length;
+  openSheet(`<div class="sheet-head"><h2>Spiekbriefjes 📖</h2><button class="x" id="close" aria-label="Sluiten">×</button></div>
+    <div class="chtabs">${CHAPTERS.map(c => `<button data-ch="${c.id}" class="${c.id === ch ? "on" : ""}">${c.id}</button>`).join("")}</div>
+    <p class="cards-title"><b>${ch} ${chapterOf(ch).name}</b><span>✓ ${known} van ${list.length} ken je al</span></p>
+    <div class="cards">${list.map(cardHtml).join("")}</div>
+    <p class="help">Denk eerst zelf na, tik dan pas. Ken je een onderwerp goed (3× in één keer goed zonder spieken), dan krijgt het kaartje gaten. Na 6× is het verborgen. Kijk je toch, dan begint het kaartje opnieuw.</p>`);
+  $("close").onclick = closeSheet;
+  document.querySelectorAll(".chtabs [data-ch]").forEach(b => b.onclick = () => openCards(b.dataset.ch));
+  document.querySelectorAll("[data-flip]").forEach(b => b.onclick = () => { b.outerHTML = fullCard(CARDS.find(c => c.id === b.dataset.flip)); });
+  document.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => {
+    const c = CARDS.find(x => x.id === b.dataset.reveal);
+    c.topics.forEach(t => { if (state.topics[t]) state.topics[t].cs = 0; }); save();
+    b.closest(".fc").outerHTML = fullCard(c);
+    toast("Dit kaartje begint weer opnieuw");
+  });
+}
+
+/* Spieken tijdens een vraag: mag, maar dan levert de vraag maximaal 5 punten op. */
+function peekBtnHtml() {
+  if (isSE() && !done) return "";
+  return `<button class="hardbtn peekbtn ${current.peeked ? "on" : ""}" id="peek">${done ? "📖 Kaartje" : current.peeked ? "👀 Gespiekt" : "👀 Spieken"}</button>`;
+}
+function refreshPeekBtn() {
+  const old = $("peek"), html = peekBtnHtml();
+  if (old) old.outerHTML = html || "<span></span>";
+  else if (html) $("hard").insertAdjacentHTML("beforebegin", html);
+  if ($("peek")) $("peek").onclick = peek;
+}
+function showPeek() {
+  const list = cardsFor(current.tid);
+  openSheet(`<div class="sheet-head"><h2>${done ? "Kaartje 📖" : "Gespiekt 👀"}</h2><button class="x" id="close" aria-label="Sluiten">×</button></div>
+    <div class="cards">${list.map(fullCard).join("")}</div>
+    ${done ? "" : `<p class="help">Deze vraag levert nu maximaal 5 ⭐ op. Probeer het de volgende keer eerst zelf!</p>`}
+    <button class="btn full" id="ok">Terug naar de vraag</button>`);
+  $("close").onclick = $("ok").onclick = closeSheet;
+}
+function peek() {
+  if (done || current.peeked) return showPeek();
+  openSheet(`<div class="unlock"><div class="kicker">Spieken?</div>
+    <h2>Weet je het echt niet? 🤔</h2>
+    <p>Als je spiekt, levert deze vraag maximaal 5 ⭐ op in plaats van 10. Het kaartje begint dan ook weer opnieuw.</p>
+    <div class="row-btns" style="margin-top:18px">
+      <button class="btn" id="self">Ik probeer het zelf 💪</button>
+      <button class="btn ghost" id="yes">Ja, spieken</button>
+    </div></div>`);
+  $("self").onclick = closeSheet;
+  $("yes").onclick = () => {
+    current.peeked = true; round.peeks++;
+    const s = topicStat(current.tid); s.p = (s.p || 0) + 1; s.cs = 0;
+    state.peeks = (state.peeks || 0) + 1; save();
+    refreshPeekBtn(); showPeek();
+  };
+}
+
 /* ---------- Per onderwerp bijhouden: hoe vaak goed/fout en of Evi het lastig vindt ---------- */
-const topicStat = id => (state.topics[id] ||= { s: 0, ok: 0, h: 0, w: 0, f: 0, flag: false });
+const topicStat = id => (state.topics[id] ||= { s: 0, ok: 0, h: 0, w: 0, f: 0, flag: false, cs: 0, p: 0 });
 const errRate = s => s.s ? (s.w + 0.5 * s.h) / s.s : 0;
 const oftenWrong = s => s.s >= 2 && errRate(s) >= 0.5;
 const isHard = t => { const s = state.topics[t.id]; return !!s && (s.flag || oftenWrong(s)); };
@@ -850,9 +1060,9 @@ function poolFor(m) {
   return BANK.filter(t => t.ch === m);
 }
 function chapterProgress(ch) {
-  let answered = 0, ok = 0, hard = 0;
-  for (const t of BANK.filter(t => t.ch === ch)) { const s = state.topics[t.id]; if (!s) continue; answered += s.s; ok += s.ok; if (isHard(t)) hard++; }
-  return { answered, ok, hard, pct: answered ? Math.round(ok / answered * 100) : 0 };
+  let answered = 0, ok = 0, hard = 0, peeks = 0;
+  for (const t of BANK.filter(t => t.ch === ch)) { const s = state.topics[t.id]; if (!s) continue; answered += s.s; ok += s.ok; peeks += s.p || 0; if (isHard(t)) hard++; }
+  return { answered, ok, hard, peeks, pct: answered ? Math.round(ok / answered * 100) : 0 };
 }
 const fmtAnswer = q => q.unit === "€" ? euro(q.answer, q.dec === 2 ? 2 : 0) : q.unit === "%" ? nl(q.answer) + "%" : nl(q.answer) + (q.unit ? " " + q.unit : "");
 const tolerance = q => q.dec === 2 ? 0.011 : q.dec === 1 ? 0.051 : 0.5;
@@ -872,6 +1082,7 @@ function showHome() {
     <button class="btn full big" data-mode="mix">🎲 Alles door elkaar</button>
     <button class="btn full big hard-mode" data-mode="hard" ${hardN ? "" : "disabled"}>😵 Mijn lastige onderwerpen${hardN ? ` (${hardN})` : ""}</button>
     ${hardN ? "" : `<p class="help">Vind je iets moeilijk? Tik tijdens het oefenen op <b>😵 Lastig</b>. Dat onderwerp komt dan vaker terug en verschijnt hier.</p>`}
+    <button class="btn full big ghost" id="cardsBtn">📖 Spiekbriefjes</button>
     <div class="chapters">${CHAPTERS.map(ch => {
       const p = chapterProgress(ch.id);
       return `<button class="chap" data-mode="${ch.id}">
@@ -880,7 +1091,11 @@ function showHome() {
         <span class="mini"><i style="width:${p.pct}%"></i></span>
         <small>${p.answered ? `${p.ok} van ${p.answered} in één keer goed` : "Nog niet geoefend"}</small></button>`;
     }).join("")}</div>
+    <label class="se-toggle ${isSE() ? "on" : ""}"><input type="checkbox" id="seMode" ${isSE() ? "checked" : ""} ${seAuto() ? "disabled" : ""}>
+      <span><b>🎓 SE-modus</b><small>${seAuto() ? "Staat aan tot na je SE: tijdens vragen kun je niet spieken, net als bij de echte toets." : "Tijdens vragen niet spieken, net als bij de echte toets. Gaat vanzelf aan op 2 januari."}</small></span></label>
     <button class="link center" id="overview">📊 Bekijk mijn overzicht</button>`;
+  $("cardsBtn").onclick = () => openCards(mode && chapterOf(mode) ? mode : "H20");
+  $("seMode").onchange = e => { state.seMode = e.target.checked; save(); toast(state.seMode ? "🎓 SE-modus aan: geen spieken" : "SE-modus uit"); showHome(); };
   c.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; newRound(); });
   $("overview").onclick = openOverview;
 }
@@ -899,7 +1114,7 @@ function newRound() {
     while (picks.length < ROUND) picks.push(picks.length % 2 && fill.length ? fill.pop() : pick(pool));
     picks = shuffle(picks);
   }
-  round = { qs: picks.map(t => Object.assign(t.make(), { tid: t.id, ch: t.ch, label: t.label })), results: [], points: 0 };
+  round = { qs: picks.map(t => Object.assign(t.make(), { tid: t.id, ch: t.ch, label: t.label })), results: [], points: 0, peeks: 0 };
   idx = 0;
   $("roundbox").style.display = "";
   showQuestion();
@@ -929,13 +1144,14 @@ function showQuestion() {
   const keys = ["A", "B", "C", "D"];
   const short = current.options && current.options.every(o => o.length <= 18);
   const optClass = current.options && current.options.length === 2 ? "opts two" : short ? "opts grid" : "opts";
-  c.innerHTML = `<div class="qhead"><span class="tag">${current.ch} · ${current.label}</span>${hardBtnHtml()}</div><p class="q">${current.q}</p>` +
+  c.innerHTML = `<div class="qhead"><span class="tag">${current.ch} · ${current.label}</span><span class="qbtns">${peekBtnHtml()}${hardBtnHtml()}</span></div><p class="q">${current.q}</p>` +
     (current.input
       ? `<form class="answer" id="f"><input id="in" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Antwoord${current.unit ? " in " + current.unit : ""}" aria-label="Jouw antwoord"><button class="btn">Controleer</button></form>`
       : `<div class="${optClass}">${current.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${keys[i]}</span><span>${o}</span></button>`).join("")}</div>`) +
     `<div class="fb" id="fb"></div><button class="btn full" id="next" hidden>${idx + 1 < ROUND ? "Volgende vraag →" : "Bekijk je resultaat 🎉"}</button>`;
 
   $("hard").onclick = toggleHard;
+  if ($("peek")) $("peek").onclick = peek;
   if (current.input) {
     $("f").onsubmit = e => {
       e.preventDefault();
@@ -967,8 +1183,8 @@ function check(ok, btn) {
   if (done) return;
   const fb = $("fb"), c = $("card");
   if (ok) {
-    const pts = tries === 0 ? 10 : 5;
-    finish(tries === 0 ? "ok" : "hint", pts);
+    const clean = tries === 0 && !current.peeked, pts = clean ? 10 : 5;
+    finish(clean ? "ok" : "hint", pts);
     if (btn) btn.classList.add("right");
     fb.className = "fb ok";
     fb.innerHTML = `<strong>${pick(["Goed zo!", "Top!", "Helemaal goed!", "Lekker bezig!"])}</strong> +${pts} ⭐<br>${current.explain}`;
@@ -996,12 +1212,13 @@ function finish(result, pts) {
   round.results[idx] = result; round.points += pts;
   state.answered++; state.points += pts;
   const s = topicStat(current.tid);
-  s.s++; s.last = Date.now();
+  s.s++; s.last = Date.now(); s.cs = result === "ok" ? (s.cs || 0) + 1 : 0;
   if (result === "ok") { s.ok++; state.correct++; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak); }
   else { result === "hint" ? s.h++ : s.w++; state.streak = 0; }
   save();
   document.querySelectorAll("#card .opt, #card input, #card form .btn").forEach(el => el.disabled = true);
   $("next").hidden = false;
+  refreshPeekBtn();
   if (!matchMedia("(hover: hover)").matches) $("next").scrollIntoView({ behavior: "smooth", block: "nearest" });
   renderSteps(); renderTop(); checkUnlocks();
   const after = levelOf(state.points);
@@ -1015,14 +1232,16 @@ function finish(result, pts) {
 
 function endRound() {
   const good = round.results.filter(r => r === "ok").length;
-  state.rounds++; if (good === ROUND) state.perfect++; save();
+  state.rounds++; if (good === ROUND) state.perfect++;
+  if (round.peeks === 0) { state.cleanRounds++; state.cleanStreak++; state.bestClean = Math.max(state.bestClean, state.cleanStreak); } else state.cleanStreak = 0;
+  save();
   const stars = good === ROUND ? 3 : good >= 3 ? 2 : good >= 1 ? 1 : 0;
   const msg = ["Niet erg, hier leer je van!", "Goed begin!", "Mooi gedaan!", "Perfect! Alles in één keer goed!"][stars];
   $("roundbox").style.display = "none";
   const c = $("card");
   c.className = "card end in";
   c.innerHTML = `<div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? "on" : ""}">★</span>`).join("")}</div>
-    <h2>${msg}</h2><p>Je hebt deze ronde ${round.points} punten verdiend.</p>
+    <h2>${msg}</h2><p>Je hebt deze ronde ${round.points} punten verdiend.</p>${round.peeks === 0 ? `<p class="clean">🎯 Zonder spieken!${state.cleanStreak > 1 ? ` (${state.cleanStreak} rondes op rij)` : ""}</p>` : ""}
     <div class="stats">
       <div class="stat"><b>${good}/${ROUND}</b><small>in één keer goed</small></div>
       <div class="stat"><b>${state.bestStreak}</b><small>beste reeks</small></div>
@@ -1043,18 +1262,18 @@ function hardList() {
 }
 function overviewText() {
   const d = new Date().toLocaleDateString("nl-NL");
-  const lines = [`Overzicht Evi, bedrijfseconomie (${d})`, "", "Per hoofdstuk (in één keer goed / beantwoord):"];
-  for (const ch of CHAPTERS) { const p = chapterProgress(ch.id); lines.push(`- ${ch.id} ${ch.name}: ${p.answered ? `${p.ok}/${p.answered} (${p.pct}%)` : "nog niet geoefend"}`); }
+  const lines = [`Overzicht Evi, bedrijfseconomie (${d})`, `Rondes zonder spieken: ${state.cleanRounds} van ${state.rounds}${isSE() ? " (SE-modus aan)" : ""}`, "", "Per hoofdstuk (in één keer goed / beantwoord):"];
+  for (const ch of CHAPTERS) { const p = chapterProgress(ch.id); lines.push(`- ${ch.id} ${ch.name}: ${p.answered ? `${p.ok}/${p.answered} (${p.pct}%)${p.peeks ? `, ${p.peeks}× gespiekt` : ""}` : "nog niet geoefend"}`); }
   const h = hardList();
   lines.push("", "Lastige onderwerpen:");
   if (!h.length) lines.push("- (nog geen)");
-  for (const { t, s } of h) lines.push(`- ${t.ch} ${t.label}: ${s.flag ? `${s.f}× lastig getikt` : "vaak fout"}, ${s.ok}/${s.s} in één keer goed`);
+  for (const { t, s } of h) lines.push(`- ${t.ch} ${t.label}: ${s.flag ? `${s.f}× lastig getikt` : "vaak fout"}, ${s.ok}/${s.s} in één keer goed${s.p ? `, ${s.p}× gespiekt` : ""}`);
   return lines.join("\n");
 }
 function openOverview() {
   const rows = CHAPTERS.map(ch => {
     const p = chapterProgress(ch.id);
-    return `<tr><td><b>${ch.id}</b> ${ch.name}</td><td>${p.answered || "–"}</td><td>${p.answered ? p.pct + "%" : "–"}</td><td>${p.hard ? "😵 " + p.hard : ""}</td></tr>`;
+    return `<tr><td><b>${ch.id}</b> ${ch.name}</td><td>${p.answered || "–"}</td><td>${p.answered ? p.pct + "%" : "–"}</td><td>${p.peeks ? "👀 " + p.peeks : ""}</td><td>${p.hard ? "😵 " + p.hard : ""}</td></tr>`;
   }).join("");
   const h = hardList();
   const list = h.length ? `<ul class="hardlist">${h.map(({ t, s }) => `<li>
@@ -1062,7 +1281,7 @@ function openOverview() {
       ${s.flag ? `<button class="btn ghost small" data-unflag="${t.id}">✓ Gaat nu goed</button>` : ""}</li>`).join("")}</ul>`
     : `<p class="help">Nog geen lastige onderwerpen. Tik tijdens het oefenen op 😵 Lastig als je iets moeilijk vindt.</p>`;
   openSheet(`<div class="sheet-head"><h2>Mijn overzicht 📊</h2><button class="x" id="close" aria-label="Sluiten">×</button></div>
-    <table class="ov"><thead><tr><th>Hoofdstuk</th><th>Vragen</th><th>Goed</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="ov"><thead><tr><th>Hoofdstuk</th><th>Vragen</th><th>Goed</th><th>Spiekte</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <h3>😵 Lastige onderwerpen</h3>
     <p class="help" style="margin-top:0">Onderwerpen waar je op 😵 Lastig hebt getikt, of die je vaak fout had. Die komen vaker terug.</p>
     ${list}
@@ -1101,6 +1320,10 @@ const STICKERS = [
     quote: "Miku zingt een liedje voor jou ♪", text: "Level 3 gehaald.", req: "Bereik level 3", cond: s => s.level >= 3 },
   { id: "hades", name: "Way down… to the top", fan: "Hadestown", art: ART.lyre, bg: "linear-gradient(135deg,#3b2416,#a8662f)",
     quote: "Orpheus speelt een feestlied voor je.", text: "Een perfecte ronde: alles in één keer goed!", req: "Speel een perfecte ronde", cond: s => s.perfect >= 1 },
+  { id: "wingardium", name: "Uit je hoofd!", fan: "Harry Potter", art: "🪄", bg: "linear-gradient(135deg,#2a1a4a,#7a5cc7)",
+    quote: "Geen spiekbriefje nodig: het zit allemaal in je hoofd.", text: "3 rondes op rij zonder spieken.", req: "3 rondes op rij zonder spieken", cond: s => s.bestClean >= 3 },
+  { id: "pathfinder", name: "Eigen weg", fan: "Genshin Impact", art: "🧭", bg: "linear-gradient(135deg,#1f4f5c,#58b3a8)",
+    quote: "Je vindt de weg zelf, zonder kaart.", text: "10 rondes zonder spieken.", req: "Speel 10 rondes zonder spieken", cond: s => s.cleanRounds >= 10 },
   { id: "epic", name: "Op weg naar Ithaca", fan: "EPIC: The Musical", art: "⛵", bg: "linear-gradient(135deg,#0f3d5e,#3a8fb7)",
     quote: "Elke vraag brengt je een stap dichter bij huis.", text: "5 goed op rij.", req: "5 goed op rij", cond: s => s.bestStreak >= 5 },
   { id: "wha", name: "Getekende magie", fan: "Witch Hat Atelier", art: ART.circle, bg: "linear-gradient(135deg,#1d2b53,#3b5bdb)",
