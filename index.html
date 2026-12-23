@@ -424,10 +424,10 @@ T("H20", "factuur", "Factuurtarief per uur", () => {
     ans, 2, "€", "Tel eerst de opslag bij het arbeidsuurtarief op. Doe daarna de winstopslag erover.",
     `(${euro(t)} + ${euro(o)}) × ${nl(1 + w / 100)} = ${euro(ans, 2)}.`);
 });
-T("H20", "index", "Indexcijfer", () => {
+T("H20", "index", "Index", () => {
   const X = rnd(20, 90) * 1000, idx = rnd(1020, 1400) / 10, Y = Math.round(X * idx / 100);
-  return calc(`In 2025 was de omzet van een winkel ${euro(X)}. In 2026 was de omzet ${euro(Y)}.<br>Bereken het indexcijfer van de omzet in 2026 (2025 = 100). Rond af op 1 decimaal.`,
-    idx, 1, "", "Indexcijfer = bedrag nieuw jaar ÷ bedrag basisjaar × 100.", `${euro(Y)} ÷ ${euro(X)} × 100 = ${nl(idx)}.`);
+  return calc(`In 2025 was de omzet van een winkel ${euro(X)}. In 2026 was de omzet ${euro(Y)}.<br>Bereken de index van de omzet in 2026 (2025 = 100). Rond af op 1 decimaal.`,
+    idx, 1, "", "Index = bedrag nieuw jaar ÷ bedrag basisjaar × 100.", `${euro(Y)} ÷ ${euro(X)} × 100 = ${nl(idx)}.`);
 });
 M("H20", "begrip", "Kostensoorten (begrippen)", [
   ["Welke kosten horen <b>niet</b> bij de personeelskosten van een werkgever?", "Afschrijving op de bedrijfsauto", ["Brutolonen", "Wettelijke sociale lasten", "Pensioenpremie (werkgeversdeel)"],
@@ -504,7 +504,7 @@ M("H21", "begrip", "Break-even: begrippen en grafiek", [
 /* ===== H22 Resultaten, belastingen en winstverdeling ===== */
 T("H22", "uurtarief", "Uurtarief van een machine", () => {
   const n = pick([5, 8, 10]), u = pick([300, 320, 400, 500]), r = rnd(8, 30), R = rnd(1, 8) * 1000, A = r * n * u + R, o = rnd(5, 20), t = r + o;
-  return calc(`Een hoveniersbedrijf koopt een minigraver voor ${euro(A)}. Restwaarde ${euro(R)}, levensduur ${n} jaar, ${u} draaiuren per jaar. De overige kosten zijn ${euro(o)} per draaiuur.<br>Bereken het totale uurtarief van de minigraver.`,
+  return calc(`Een hoveniersbedrijf koopt een minigraver voor ${euro(A)}. Restwaarde ${euro(R)}, levensduur ${n} jaar, ${u} gebruiksuren per jaar. De overige kosten zijn ${euro(o)} per gebruiksuur.<br>Bereken het totale uurtarief van de minigraver.`,
     t, 2, "€", "Afschrijving per uur = (aanschafprijs − restwaarde) ÷ (jaren × uren per jaar). Tel daar de overige kosten per uur bij op.",
     `Afschrijving per uur: (${euro(A)} − ${euro(R)}) ÷ (${n} × ${u}) = ${euro(r)}. Uurtarief: ${euro(r)} + ${euro(o)} = ${euro(t)}.`);
 });
@@ -513,24 +513,33 @@ T("H22", "offerte", "Offerte met winstopslag", () => {
   return calc(`Een klusbedrijf maakt een offerte. Er is ${h} uur werk nodig. De kosten zijn ${euro(t)} per uur. Het bedrijf rekent ${w}% winstopslag.<br>Welk bedrag komt in de offerte?`,
     ans, 2, "€", "Uren × kosten per uur, en dan × (1 + winstopslag).", `${h} × ${euro(t)} × ${nl(1 + w / 100)} = ${euro(ans, 2)}.`);
 });
-T("H22", "verschil", "Verschillenanalyse (verwacht vs. werkelijk)", () => {
+T("H22", "verschil", "Verschillenanalyse (begroot vs. werkelijk)", () => {
   const qb = rnd(10, 40) * 1000, qw = qb + pick([-4, -3, -2, -1, 1, 2, 3, 5, 8]) * 1000;
   const pb = rnd(150, 400) / 100, pw = r2(pb + pick([-20, -15, -10, -5, 5, 10, 15]) / 100);
   const ib = r2(Math.round(pb * 60) / 100), iw = r2(ib + pick([-8, -5, -3, 2, 4, 6, 10]) / 100);
   const intro = `Een groothandel begrootte ${nl(qb)} stuks te verkopen voor ${euro(pb, 2)} per stuk, met een inkoopprijs van ${euro(ib, 2)} per stuk.<br>In werkelijkheid verkocht hij ${nl(qw)} stuks voor ${euro(pw, 2)} per stuk, met een inkoopprijs van ${euro(iw, 2)}.<br>`;
+  const hl = x => x > 0 ? "hoger" : "lager";
+  const dq = Math.abs(qw - qb), meer = qw > qb;
+  const v = rnd(0, 4);
+  if (v === 0) { const a = r2(dq * pb);
+    return calc(intro + `Er is ${meer ? "meer" : "minder"} verkocht dan begroot. Hoeveel is het brutoresultaat daardoor ${meer ? "hoger" : "lager"} door ${meer ? "extra" : "minder"} omzet?`, a, 2, "€",
+      "Verschil in afzet × begrote verkoopprijs.",
+      `${nl(dq)} × ${euro(pb, 2)} = ${euro(a, 2)} ${meer ? "extra" : "minder"} omzet. Dit is ${meer ? "voordelig" : "nadelig"}.`); }
+  if (v === 1) { const a = r2(dq * ib);
+    return calc(intro + `Er is ${meer ? "meer" : "minder"} verkocht, dus ook ${meer ? "meer" : "minder"} ingekocht. Hoeveel is het brutoresultaat daardoor ${meer ? "lager" : "hoger"} door ${meer ? "meer" : "minder"} inkoop?`, a, 2, "€",
+      "Verschil in afzet × begrote inkoopprijs.",
+      `${nl(dq)} × ${euro(ib, 2)} = ${euro(a, 2)}. Dit is ${meer ? "nadelig" : "voordelig"}: er is ${meer ? "meer" : "minder"} ingekocht.`); }
+  if (v === 2) { const a = r2(Math.abs(pw - pb) * qw);
+    return calc(intro + `De verkoopprijs was ${hl(pw - pb)} dan begroot. Hoeveel is het brutoresultaat daardoor ${hl(pw - pb)}?`, a, 2, "€",
+      "Verschil in verkoopprijs × werkelijke afzet.",
+      `${euro(Math.abs(pw - pb), 2)} × ${nl(qw)} = ${euro(a, 2)}. Dit is ${pw > pb ? "voordelig" : "nadelig"}.`); }
+  if (v === 3) { const a = r2(Math.abs(iw - ib) * qw);
+    return calc(intro + `De inkoopprijs was ${hl(iw - ib)} dan begroot. Hoeveel is het brutoresultaat daardoor ${hl(ib - iw)}?`, a, 2, "€",
+      "Verschil in inkoopprijs × werkelijke afzet.",
+      `${euro(Math.abs(iw - ib), 2)} × ${nl(qw)} = ${euro(a, 2)}. Dit is ${iw < ib ? "voordelig" : "nadelig"}: er is ${iw < ib ? "minder" : "meer"} per stuk betaald.`); }
   const vn = x => x > 0 ? "voordelig" : "nadelig";
-  const v = rnd(0, 3);
-  if (v === 0) { const a = r2(Math.abs(pw - pb) * qw);
-    return calc(intro + "Bereken het verkoopprijsverschil (zonder min-teken).", a, 2, "€", "Verkoopprijsverschil = verschil in verkoopprijs × werkelijke afzet.",
-      `|${euro(pw, 2)} − ${euro(pb, 2)}| × ${nl(qw)} = ${euro(a, 2)}. Dit is ${vn(pw - pb)}: de prijs was ${pw > pb ? "hoger" : "lager"} dan begroot.`); }
-  if (v === 1) { const a = r2(Math.abs(iw - ib) * qw);
-    return calc(intro + "Bereken het inkoopprijsverschil (zonder min-teken).", a, 2, "€", "Inkoopprijsverschil = verschil in inkoopprijs × werkelijke afzet.",
-      `|${euro(iw, 2)} − ${euro(ib, 2)}| × ${nl(qw)} = ${euro(a, 2)}. Dit is ${vn(ib - iw)}: de inkoop was ${iw < ib ? "goedkoper" : "duurder"} dan begroot.`); }
-  if (v === 2) { const a = r2(Math.abs(qw - qb) * (pb - ib));
-    return calc(intro + "Bereken het verschil in brutoresultaat door de afwijkende afzet (afzetverschil, zonder min-teken).", a, 2, "€", "Afzetverschil = verschil in afzet × begrote brutowinst per stuk (begrote verkoopprijs − begrote inkoopprijs).",
-      `${nl(Math.abs(qw - qb))} × (${euro(pb, 2)} − ${euro(ib, 2)}) = ${euro(a, 2)}. Dit is ${vn(qw - qb)}: er is ${qw > qb ? "meer" : "minder"} verkocht dan begroot.`); }
-  return mc(intro + "Is het <b>verkoopprijsverschil</b> voordelig of nadelig?", vn(pw - pb), [vn(pb - pw)],
-    "Was de werkelijke verkoopprijs hoger of lager dan begroot?", `De verkoopprijs was ${pw > pb ? "hoger" : "lager"} dan begroot, dus het verschil is ${vn(pw - pb)} voor het resultaat.`, true);
+  return mc(intro + "Is het verschil door de <b>afwijkende verkoopprijs</b> voordelig of nadelig voor het brutoresultaat?", vn(pw - pb), [vn(pb - pw)],
+    "Was de werkelijke verkoopprijs hoger of lager dan begroot?", `De verkoopprijs was ${hl(pw - pb)} dan begroot, dus het verschil is ${vn(pw - pb)} voor het brutoresultaat.`, true);
 });
 T("H22", "vpb", "Vennootschapsbelasting berekenen", () => {
   const rates = "Gebruik deze tarieven: 19% over de eerste € 200.000 winst en 25,8% over de winst daarboven.";
@@ -544,10 +553,10 @@ T("H22", "vpb", "Vennootschapsbelasting berekenen", () => {
 });
 T("H22", "winstverdeling", "Dividend en winstreserve", () => {
   const N = rnd(10, 200) * 10000, d = pick([4, 5, 6, 8, 10]), div = N * d / 100, v = rnd(0, 2);
-  if (v === 0) return calc(`Een nv heeft een geplaatst aandelenvermogen van ${euro(N)} (nominale waarde). Het bedrijf keert ${d}% cashdividend uit.<br>Bereken het totale cashdividend.`,
+  if (v === 0) return calc(`Een nv heeft een geplaatst aandelenkapitaal van ${euro(N)} (nominale waarde). Het bedrijf keert ${d}% cashdividend uit.<br>Bereken het totale cashdividend.`,
     div, 0, "€", "Het dividendpercentage gaat over de nominale waarde van de geplaatste aandelen.", `${d}% × ${euro(N)} = ${euro(div)}.`);
   if (v === 1) { const WNB = div + rnd(5, 200) * 1000;
-    return calc(`Een nv heeft een winst na belasting van ${euro(WNB)}. Het geplaatst aandelenvermogen is ${euro(N)}. Het bedrijf keert ${d}% cashdividend uit en voegt de rest van de winst toe aan de winstreserve.<br>Bereken de toevoeging aan de winstreserve.`,
+    return calc(`Een nv heeft een winst na belasting van ${euro(WNB)}. Het geplaatst aandelenkapitaal is ${euro(N)}. Het bedrijf keert ${d}% cashdividend uit en voegt de rest van de winst toe aan de winstreserve.<br>Bereken de toevoeging aan de winstreserve.`,
       WNB - div, 0, "€", "Bereken eerst het dividend. Wat over is, gaat naar de winstreserve.",
       `Dividend: ${d}% × ${euro(N)} = ${euro(div)}. Winstreserve: ${euro(WNB)} − ${euro(div)} = ${euro(WNB - div)}.`); }
   const x = rnd(1, 20) * 50, dpa = rnd(50, 300) / 100, bruto = r2(x * dpa), net = r2(bruto * .85);
@@ -775,14 +784,14 @@ T("H6", "kostenkoper", "Overdrachtsbelasting", () => {
 M("H6", "hypotheek", "Hypotheek: begrippen", [
   ["Wie is bij een hypotheek de <b>hypotheekgever</b>?", "De koper die geld leent", ["De bank", "De notaris", "De makelaar"],
     "De hypotheekgever ‘geeft’ de bank een recht op het huis.", "De koper (geldlener) geeft de bank het recht van hypotheek: het recht om het huis te laten verkopen als hij niet betaalt. De bank is hypotheeknemer."],
-  ["Wie regelt de akte van levering en de inschrijving in het kadaster?", "De notaris", ["De makelaar", "De bank", "De gemeente"],
-    "Wie maakt officiële aktes op?", "De notaris maakt de akte van levering en de hypotheekakte op en schrijft ze in bij het kadaster."],
+  ["Wie regelt de eigendomsakte en de inschrijving in het kadaster?", "De notaris", ["De makelaar", "De bank", "De gemeente"],
+    "Wie maakt officiële aktes op?", "De notaris maakt de eigendomsakte en de hypotheekakte op en schrijft ze in bij het kadaster."],
   ["Hoe verlopen de bruto lasten bij een <b>lineaire</b> hypotheek?", "Ze dalen elk jaar", ["Ze blijven gelijk", "Ze stijgen elk jaar"],
     "De aflossing is elk jaar gelijk. Wat gebeurt er met de rente?", "Je lost elk jaar hetzelfde af. De schuld wordt kleiner, dus de rente daalt. Daardoor dalen de lasten."],
   ["Hoe verlopen de bruto lasten bij een <b>annuïteitenhypotheek</b>?", "Ze blijven elk jaar gelijk", ["Ze dalen elk jaar", "Ze stijgen elk jaar"],
-    "Annuïteit = rente + aflossing samen.", "De annuïteit blijft gelijk. Het rentedeel daalt en het aflossingsdeel stijgt. Netto (na belastingvoordeel) stijgen de lasten wel."],
-  ["Waarom stijgen de netto lasten van een annuïteitenhypotheek elk jaar?", "Het rentedeel daalt, dus het belastingvoordeel ook", ["De rente stijgt elk jaar", "De aflossing wordt kleiner", "Het eigenwoningforfait daalt"],
-    "Alleen de rente is aftrekbaar.", "Alleen het rentedeel is aftrekbaar. Dat wordt elk jaar kleiner, dus het belastingvoordeel daalt en je netto lasten stijgen."],
+    "Annuïteit = rente + aflossing samen.", "De annuïteit blijft gelijk. Het interestdeel daalt en het aflossingsdeel stijgt. Netto (na belastingvoordeel) stijgen de lasten wel."],
+  ["Waarom stijgen de netto lasten van een annuïteitenhypotheek elk jaar?", "Het interestdeel daalt, dus het belastingvoordeel ook", ["De rente stijgt elk jaar", "De aflossing wordt kleiner", "Het eigenwoningforfait daalt"],
+    "Alleen de rente is aftrekbaar.", "Alleen het interestdeel is aftrekbaar. Dat wordt elk jaar kleiner, dus het belastingvoordeel daalt en je netto lasten stijgen."],
   ["Voor wie is een annuïteitenhypotheek vooral geschikt?", "Iemand van wie het inkomen nog gaat stijgen", ["Iemand van wie het inkomen gaat dalen", "Iemand die geen belasting betaalt", "Iemand die het huis snel weer verkoopt"],
     "Zijn de lasten in het begin hoger of lager dan bij lineair?", "De lasten zijn in het begin lager dan bij lineair. Dat past bij iemand die nu nog weinig verdient en later meer."],
   ["Wat betekent het als een huis ‘onder water staat’?", "De hypotheekschuld is hoger dan de waarde van het huis", ["Het huis heeft waterschade", "De rente is hoger dan de aflossing", "Het huis staat in een overstromingsgebied"],
@@ -804,8 +813,8 @@ M("H6", "huren", "Huren of kopen", [
 /* ===== H7 Familie ===== */
 T("H7", "behoefte", "Behoefte partneralimentatie", () => {
   const X = rnd(25, 70) * 100, b = rnd(5, Math.floor(.55 * X / 100)) * 100, ans = .6 * X - b;
-  return calc(`Tijdens het huwelijk was het netto gezinsinkomen ${euro(X)} per maand. Na de scheiding verdient Sanne zelf ${euro(b)} netto per maand.<br>Bereken haar behoefte aan partneralimentatie per maand. Gebruik de vuistregel van 60% van het netto gezinsinkomen.`,
-    Math.round(ans), 0, "€", "Behoefte = 60% van het netto gezinsinkomen − wat ze zelf verdient.",
+  return calc(`Tijdens het huwelijk was het netto-gezinsinkomen ${euro(X)} per maand. Na de scheiding verdient Sanne zelf ${euro(b)} netto per maand.<br>Bereken haar behoefte aan partneralimentatie per maand. Gebruik de vuistregel van 60% van het netto-gezinsinkomen.`,
+    Math.round(ans), 0, "€", "Behoefte = 60% van het netto-gezinsinkomen − wat ze zelf verdient.",
     `60% × ${euro(X)} = ${euro(.6 * X)}. Min eigen inkomen: ${euro(.6 * X)} − ${euro(b)} = ${euro(ans)}.`);
 });
 T("H7", "pensioen", "Pensioenverdeling bij scheiding", () => {
@@ -850,7 +859,7 @@ M("H7", "scheiden", "Scheiden en alimentatie", [
   ["Wat wordt bij alimentatie verstaan onder <b>draagkracht</b>?", "Wat iemand kan betalen: inkomen min eigen lasten", ["Hoeveel iemand nodig heeft om te leven", "Het inkomen van de kinderen", "De waarde van het huis"],
     "Hoeveel kan iemand ‘dragen’?", "Draagkracht = de financiële middelen van iemand (inkomen, vermogen) min zijn eigen lasten. Behoefte is wat de ander nodig heeft."],
   ["Wat wordt bij partneralimentatie verstaan onder <b>behoefte</b>?", "Wat de ex-partner nodig heeft om ongeveer zo te leven als tijdens het huwelijk", ["Wat de betaler kan missen", "Het inkomen van de kinderen", "Het pensioen van beide partners"],
-    "Het gaat om de welstand waaraan iemand gewend was.", "De behoefte gaat uit van de welstand tijdens het huwelijk. Een vuistregel is 60% van het netto gezinsinkomen, min het eigen inkomen."],
+    "Het gaat om de welstand waaraan iemand gewend was.", "De behoefte gaat uit van de welstand tijdens het huwelijk. Een vuistregel is 60% van het netto-gezinsinkomen, min het eigen inkomen."],
   ["Hoe heet de schriftelijke afspraak die partners maken over de gevolgen van hun scheiding?", "Echtscheidingsconvenant", ["Samenlevingscontract", "Huwelijkse voorwaarden", "Hypotheekakte"],
     "Het woord ‘convenant’ betekent afspraak.", "In een echtscheidingsconvenant leggen ze afspraken vast over bijvoorbeeld het huis, alimentatie en pensioen."],
   ["Een echtpaar met een kind van 4 jaar scheidt. Tot wanneer duurt de partneralimentatie dan maximaal?", "Tot het jongste kind 12 jaar is", ["Altijd maximaal 5 jaar", "Tot het kind 18 jaar is", "Voor altijd"],
@@ -865,12 +874,12 @@ const C = (ch, topics, front, back, blank) => CARDS.push({ id: ch + "-c" + CARDS
 C("H20", ["afschr", "boekwaarde"], "Afschrijving per jaar", "(aanschafprijs − restwaarde) ÷ levensduur");
 C("H20", "afschr-deel", "Afschrijving in een deel van het jaar", "aantal maanden ÷ 12 × afschrijving per jaar");
 C("H20", "boekwaarde", "Boekwaarde", "aanschafprijs − alle afschrijvingen tot nu toe");
-C("H20", "afschr-gebruik", "Afschrijving per machine-uur", "(aanschafprijs − restwaarde) ÷ totaal aantal uren");
+C("H20", "afschr-gebruik", "Afschrijvingskosten per gebruiksuur", "(aanschafprijs − restwaarde) ÷ totaal aantal uren");
 C("H20", "interest-gem", "Gemiddeld geïnvesteerd vermogen", "(aanschafprijs + restwaarde) ÷ 2");
 C("H20", "interest-mnd", "Interest over een deel van het jaar", "bedrag × percentage × aantal maanden ÷ 12");
 C("H20", "arbeidsuur", "Arbeidsuurtarief", "personeelskosten ÷ productieve uren");
 C("H20", "factuur", "Factuurtarief per uur", "(arbeidsuurtarief + opslag overige kosten) × (1 + winstopslag)", "(arbeidsuurtarief + …) × (1 + …)");
-C("H20", "index", "Indexcijfer", "bedrag nieuw jaar ÷ bedrag basisjaar × 100", "… ÷ bedrag basisjaar × 100");
+C("H20", "index", "Index", "bedrag nieuw jaar ÷ bedrag basisjaar × 100", "… ÷ bedrag basisjaar × 100");
 C("H20", "begrip", "Personeelskosten", "brutolonen + sociale lasten werkgever + pensioenpremie werkgever");
 C("H20", "begrip", "Afschrijven op grond?", "nee: grond slijt niet", "nee: grond …");
 C("H20", "begrip", "Diensten van derden", "werk dat andere bedrijven voor je doen (schoonmaak, accountant)", "werk dat … voor je doen");
@@ -887,12 +896,13 @@ C("H21", "begrip", "In de grafiek begint TK bij…", "de constante kosten (TO be
 
 C("H22", "uurtarief", "Uurtarief machine", "(aanschafprijs − restwaarde) ÷ (jaren × uren per jaar) + overige kosten per uur");
 C("H22", "offerte", "Offertebedrag", "uren × kosten per uur × (1 + winstopslag)", "uren × … × (1 + …)");
-C("H22", "verschil", "Verkoopprijsverschil", "(werkelijke prijs − begrote prijs) × werkelijke afzet");
-C("H22", "verschil", "Inkoopprijsverschil", "(begrote inkoopprijs − werkelijke inkoopprijs) × werkelijke afzet");
-C("H22", "verschil", "Afzetverschil", "(werkelijke afzet − begrote afzet) × begrote brutowinst per stuk");
+C("H22", "verschil", "Verschil door andere verkoopprijs", "verschil in verkoopprijs × werkelijke afzet");
+C("H22", "verschil", "Verschil door andere inkoopprijs", "verschil in inkoopprijs × werkelijke afzet");
+C("H22", "verschil", "Verschil in omzet door andere afzet", "verschil in afzet × begrote verkoopprijs");
+C("H22", "verschil", "Verschil in inkoop door andere afzet", "verschil in afzet × begrote inkoopprijs");
 C("H22", "verschil", "Voordelig of nadelig?", "voordelig: resultaat hoger dan verwacht · nadelig: lager", "voordelig: resultaat … dan verwacht · nadelig: …");
 C("H22", "vpb", "Vennootschapsbelasting (in deze vragen)", "19% over de eerste € 200.000 + 25,8% over de rest", "…% over de eerste € 200.000 + …% over de rest");
-C("H22", "winstverdeling", "Cashdividend", "dividendpercentage × nominaal geplaatst aandelenvermogen");
+C("H22", "winstverdeling", "Cashdividend", "dividendpercentage × nominaal geplaatst aandelenkapitaal");
 C("H22", "winstverdeling", "Toevoeging winstreserve", "winst na belasting − dividend");
 C("H22", "winstverdeling", "Netto dividend", "brutodividend × 85% (15% dividendbelasting)", "brutodividend × …");
 C("H22", "fiscaal", "Belasting over de winst", "bv/nv: vennootschapsbelasting · eenmanszaak: inkomstenbelasting", "bv/nv: … · eenmanszaak: …");
@@ -940,11 +950,11 @@ C("H6", "fiscaal", "Belastingvoordeel", "belastingtarief × (hypotheekrente − 
 C("H6", "kostenkoper", "Overdrachtsbelasting", "2% van de koopsom (bestaande woning)", "…% van de koopsom (bestaande woning)");
 C("H6", "hypotheek", "Hypotheekgever en hypotheeknemer", "gever: de koper die leent · nemer: de bank", "gever: … · nemer: …");
 C("H6", "hypotheek", "Lineair of annuïteit", "lineair: lasten dalen · annuïteit: bruto gelijk, netto stijgend", "lineair: lasten … · annuïteit: bruto …, netto …");
-C("H6", "hypotheek", "Notaris", "akte van levering en hypotheekakte, inschrijving in het kadaster", "akte van levering en …, inschrijving in het …");
+C("H6", "hypotheek", "Notaris", "eigendomsakte en hypotheekakte, inschrijving in het kadaster", "eigendomsakte en …, inschrijving in het …");
 C("H6", "huren", "Onderhoud huurhuis", "groot onderhoud: verhuurder · klein onderhoud: huurder", "groot onderhoud: … · klein onderhoud: …");
 C("H6", "huren", "Huren of kopen", "huren: flexibel · kopen: vermogen opbouwen, maar zelf onderhoud en OZB", "huren: … · kopen: …, maar zelf onderhoud en OZB");
 
-C("H7", "behoefte", "Behoefte partneralimentatie", "60% × netto gezinsinkomen − eigen inkomen", "…% × netto gezinsinkomen − …");
+C("H7", "behoefte", "Behoefte partneralimentatie", "60% × netto-gezinsinkomen − eigen inkomen", "…% × netto-gezinsinkomen − …");
 C("H7", "pensioen", "Pensioenverdeling", "50% van het pensioen dat tijdens het huwelijk is opgebouwd", "…% van het pensioen dat … is opgebouwd");
 C("H7", "kinder", "Kinderalimentatie per ouder", "kosten kinderen × eigen draagkracht ÷ totale draagkracht");
 C("H7", ["duur", "scheiden"], "Duur partneralimentatie", "helft van de huwelijksduur, max. 5 jaar · kinderen onder 12: tot het jongste kind 12 is", "helft van de huwelijksduur, max. … jaar · kinderen onder 12: tot …");
