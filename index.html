@@ -800,12 +800,12 @@ const THEMES = [
   { id: "atelier", name: "Atelier", sub: "Witch Hat Atelier", from: "wha", sw: "linear-gradient(135deg,#1d2b53,#8fc9ff)" }
 ];
 const hasSticker = id => state.stickers.includes(id);
-// Een thema is vrijgespeeld als de sticker in één van de vakken gehaald is.
-const themeUnlocked = t => !t.from || Object.values(SUBJECTS).some(v => (v === SUBJ ? state : loadState(v.key)).stickers.includes(t.from));
+// Elk vak heeft eigen thema's: een thema is vrijgespeeld als de sticker in dít vak gehaald is.
+const themeUnlocked = t => !t.from || state.stickers.includes(t.from);
 const fill = txt => txt.replace(/\{vak\}/g, SUBJ.fill.vak).replace(/\{Vak\}/g, SUBJ.fill.vak[0].toUpperCase() + SUBJ.fill.vak.slice(1)).replace(/\{skill\}/g, SUBJ.fill.skill).replace(/\{top\}/g, SUBJ.fill.top);
 
 function setTheme(id) {
-  prefs.theme = id; savePrefs();
+  state.theme = id; save();
   if (id === "default") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = id;
   const brand = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim();
@@ -836,7 +836,7 @@ function stickerView(st, isNew) {
     <p class="quote">“${fill(st.quote)}”</p>
     ${th ? `<span class="bonus">🎨 Thema${isNew ? " vrijgespeeld" : ""}: ${th.name}</span>` : ""}
     <div class="row-btns" style="margin-top:18px">
-      ${th && prefs.theme !== th.id ? `<button class="btn ghost" id="useTheme">Thema gebruiken</button>` : ""}
+      ${th && state.theme !== th.id ? `<button class="btn ghost" id="useTheme">Thema gebruiken</button>` : ""}
       <button class="btn" id="ok">${isNew ? (unlockQueue.length ? "Volgende →" : "Yes! 💜") : "Terug"}</button>
     </div></div>`;
 }
@@ -862,7 +862,7 @@ function openCollection(tab = "st") {
     body = `<div class="themes">${THEMES.map(t => {
       const open = themeUnlocked(t);
       const req = t.from ? STICKERS.find(x => x.id === t.from).req : "";
-      return `<button class="th ${prefs.theme === t.id ? "on" : ""}" data-theme="${t.id}" ${open ? "" : "disabled"}>
+      return `<button class="th ${state.theme === t.id ? "on" : ""}" data-theme="${t.id}" ${open ? "" : "disabled"}>
         <span class="sw" style="background:${t.sw}"></span>
         <span><b>${open ? t.name : "🔒 " + t.name}</b><small>${open ? t.sub : req}</small></span></button>`;
     }).join("")}</div>`;
@@ -968,8 +968,8 @@ function tick() {
 
 /* ---------- Start ---------- */
 $("reset").onclick = () => {
-  if (confirm(`Weet je zeker dat je al je punten, stickers en lastige onderwerpen voor ${SUBJ.name.toLowerCase()} wilt wissen?`)) {
-    Object.assign(state, fresh()); save(); renderTop(); showHome();
+  if (confirm(`Weet je zeker dat je al je punten, stickers, thema's en lastige onderwerpen voor ${SUBJ.name.toLowerCase()} wilt wissen?`)) {
+    Object.assign(state, fresh()); save(); setTheme("default"); renderTop(); showHome();
   }
 };
 $("coll").onclick = () => openCollection("st");
@@ -983,7 +983,7 @@ function applyMode() {
 $("mode").onclick = () => { const order = ["auto", "light", "dark"]; prefs.mode = order[(order.indexOf(prefs.mode || "auto") + 1) % 3]; savePrefs(); applyMode(); };
 darkMQ.addEventListener("change", applyMode);
 applyMode();
-setTheme(prefs.theme || "default"); applyPhoto();
+applyPhoto();
 $("home").onclick = showHome;
 
 /* Wisselen van vak: eigen vragen, kaartjes, voortgang, stickers en toetsdatum. */
@@ -992,9 +992,17 @@ function useSubject(id) {
   KEY = SUBJ.key; state = loadState(KEY);
   BANK = SUBJ.bank; CARDS = SUBJ.cards; CHAPTERS = SUBJ.chapters; mode = "mix";
   prefs.subject = SUBJ.id; savePrefs();
+  const th = THEMES.find(t => t.id === state.theme);
+  setTheme(th && themeUnlocked(th) ? th.id : "default");
   document.title = `${SUBJ.name} oefenen`;
   $("note").textContent = SUBJ.note;
   renderTop(); showHome(); checkUnlocks();
+}
+// Eenmalig: het thema dat tot nu toe voor beide vakken gold, hoort voortaan bij bedrijfseconomie.
+if (prefs.theme) {
+  const be = loadState(SUBJECTS.be.key); be.theme = prefs.theme;
+  try { localStorage.setItem(SUBJECTS.be.key, JSON.stringify(be)); } catch {}
+  delete prefs.theme; savePrefs();
 }
 useSubject(prefs.subject);
 </script>
